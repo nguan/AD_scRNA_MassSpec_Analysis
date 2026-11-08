@@ -1,0 +1,153 @@
+---
+title: "R Notebook"
+output: html_notebook
+---
+
+```{r}
+rm(list=ls())
+library(tidyverse)
+library(dplyr)
+library(Seurat)
+library(patchwork)
+library(ggplot2)
+library(reshape2)
+library(pheatmap)
+library(msigdbr)
+#library(infercnv)
+library(stringr)
+library(readxl)
+library(RColorBrewer)
+library(openxlsx)
+library(harmony)
+library(fgsea)
+#library(SeuratWrappers)
+#library(monocle3)
+library(ggrepel)
+#library(SeuratBubblePlot)
+library(ppcor)
+library(enrichR)
+library(EnhancedVolcano)
+#library(CellChat)
+library(ComplexHeatmap)
+library(patchwork)
+library(anndataR)
+library(spacexr)
+set.seed(10)
+```
+1. Load dataset
+```{r}
+adsc <- readRDS("../../AD_Data/scRNA/renamed_sobj.rds")
+adsc
+```
+```{r}
+table(adsc[["Cluster_coarse"]])
+table(adsc[["Cluster_fine"]])
+table(adsc[["orig.ident"]]) # 2mo (n=12, 3 each), 4mo (n=8, 2 each), 6mo (n=8), 4 Genotypes
+```
+```{r}
+# QC
+VlnPlot(adsc, group.by="Genotype",features = c("nFeature_originalexp", "total_counts", "pct_counts_mt"), ncol = 3)
+plot1 <- FeatureScatter(adsc, feature1 = "total_counts", feature2 = "pct_counts_mt", group.by="Genotype")
+plot2 <- FeatureScatter(adsc, feature1 = "total_counts", feature2 = "nFeature_originalexp", group.by="Genotype")
+plot1 + plot2
+# Filter out high mitochondrial fraction cells (4%)
+adsc <- subset(adsc,subset = pct_counts_mt < 4)
+adsc <- subset(adsc,subset = Cluster_coarse != "High MT")
+adsc
+```
+
+
+```{r}
+# The counts layer doesn't contain whole counts. Ask about it, and whether scRNA or snRNA was performed 
+adsc@assays$originalexp@counts[1:10,1:10]
+```
+```{r}
+p1 <- DimPlot(adsc,reduction="pca",group.by="Cluster_coarse")
+p2 <- DimPlot(adsc,reduction="pca",group.by="Genotype")
+p3 <- DimPlot(adsc,reduction="pca",group.by="Time")
+p1+p2+p3
+```
+```{r}
+DimPlot(adsc,reduction="umap",group.by="orig.ident",shuffle=T)
+```
+```{r}
+de.markers <- FindAllMarkers(adsc, group.by="Cluster_fine",min.pct=0.05, logfc.threshold = 0.25,only.pos=T)
+top10 <- de.markers %>% group_by(cluster) %>% subset(p_val_adj<0.05) %>%
+  slice_head(n=15) %>% ungroup()
+write.table(top10,file="../AD_scRNA_Cluster_fine_15markers.txt",sep="\t",row.names=F)
+```
+```{r}
+# Proposed annotation of Cluster_fine (FindAllMarkers only.pos + canonical marker panel + literature)
+# "uncertain" = no clean canonical match; confirm by reference mapping (e.g. Allen MapMyCells, whole mouse brain taxonomy)
+fine_annot <- c(
+  "Astrocytes_2"           = "Astrocytes",
+  "Endothelial cells_15"   = "Fibroblasts (perivascular/meningeal)",    # Slc6a13, Slc22a6, Aldh1a2, Col1a2, Dcn, Ptgds
+  "Endothelial cells_18"   = "Endothelial cells",                       # Flt1, Cldn5, Slco1a4, Tek
+  "Endothelial cells_24"   = "Pericytes/SMC",                           # Kcnj8, Abcc9, Rgs5, Vtn, Atp13a5, Pdgfrb
+  "Excitatory neurons_0"   = "Exc L2/3-L4/5 IT",                        # Satb2, Cux2, Rorb, Otof, Cpne9
+  "Excitatory neurons_5"   = "Exc L6 CT",                               # Foxp2, Tle4, Syt6, Tmem178
+  "Excitatory neurons_6"   = "Exc IT Satb2-low (uncertain)",            # Bcl11b, Nrp2, Lmo3, Ndst4, Tafa1
+  "Excitatory neurons_11"  = "Exc IT Cpne7+ (uncertain)",               # Cpne7, Npr3, Crym, Shisa6, Trpc4
+  "Excitatory neurons_12"  = "DG granule cells",                        # Prox1, Dsp, Lct, Glis3, Stra6
+  "Excitatory neurons_20"  = "Exc L5 ET/PT",                            # Fezf2, Bcl11b, Npr3, Parm1, Chst8
+  "High MT_13"             = "Low quality",                             # no specific markers, low nFeature
+  "Interneurons_1"         = "OB granule cells",                        # Meis2, Tshz1, Cpa6, Gng4, Vipr2, Lgr5
+  "Interneurons_8"         = "Inh mixed (possible doublets)",           # Gad1 + Slc17a6/Tshz2/Cux2
+  "Interneurons_9"         = "Inh MGE Sst/Pvalb",                       # Lhx6, Sst, Pvalb, Crhbp, Kcns3
+  "Interneurons_14"        = "Inh CGE Vip/Lamp5",                       # Vip, Igf1, Kit, Prox1, Lamp5
+  "Interneurons_16"        = "OB Calb2+ interneurons",                  # Calb2, Pde5a, Zic1, Meis2
+  "Interneurons_17"        = "Inh Foxp2+/Tshz1+ (ITC or OB GC)",        # Foxp2, Tshz1, Meis2, Pbx3
+  "Interneurons_22"        = "Neuroblasts (SVZ/RMS)",                   # Igfbpl1, Sox11, Dcx, Dlx1, St8sia2, Mki67
+  "Medium spiny neurons_4" = "Striatal SPNs (D1+D2)",                   # Ppp1r1b, Rgs9, Drd1, Drd2, Adora2a
+  "Microglia_7"            = "Microglia",
+  "OPCs_10"                = "OPCs",
+  "Oligodendrocytes_3"     = "Oligodendrocytes",
+  "Other_19"               = "Inh Ndnf+/Meis2+",                        # Ndnf, Tshz1, Meis2, Inhba, Klhl1
+  "Other_21"               = "Olfactory ensheathing cells",             # Frzb, Npy, Alx4, Fabp7, Sox10, Apod
+  "Other_23"               = "Arachnoid barrier/meningeal fibroblasts", # Slc47a1, Cdh1, Prg4, Tbx15, Fn1
+  "Other_25"               = "OB mitral/tufted cells",                  # Cdhr1 (Pcdh21), Eomes, Tbx21, Doc2g
+  "Other_26"               = "Ependymal cells",                         # Foxj1, Tmem212, Ccdc153, Dnah12
+  "Other_27"               = "Exc Tshz2+ IT (uncertain)",               # Tshz2, Satb2, Slc17a6, Htr2c
+  "Other_28"               = "Exc L5/6 NP",                             # Tshz2, Vwc2l, Trhr, Lypd1, Slc17a8, Fezf2
+  "Other_29"               = "OB dopaminergic juxtaglomerular",         # Th, Pax6, Sall3, Trh
+  "Other_30"               = "Thalamic excitatory",                     # Tcf7l2, Prkcd, Shox2, Lhx9, Slc17a6
+  "Other_31"               = "Claustrum/L6 IT Car3",                    # Nr4a2, Oprk1, Gnb4, Synpr, Car3
+  "Other_32"               = "Islands of Calleja (Drd3+)",              # Drd3, Isl1, Tac1, Gpr149
+  "Other_33"               = "Choroid plexus epithelium",               # Ttr, Folr1, Lmx1a, Otx2os1
+  "Other_34"               = "Exc Tshz2+/Rspo2+ (uncertain)",           # Tshz2, Vwc2l, Rspo2, Npsr1, Tacr3
+  "Other_35"               = "Inh Vip+/Crh+/Calb2+",                    # Vip, Crh, Calb2
+  "Other_36"               = "Cajal-Retzius cells",                     # Reln, Trp73, Lhx1os, Ndnf, Ebf3
+  "Other_37"               = "Inh Pvalb chandelier",                    # Lhx6, Vipr2, Pthlh, Unc5b, Kcns3
+  "Other_38"               = "Exc Sim1+ (NLOT)",                        # Sim1, Dach2, Lmo3, Cbln2
+  "Other_39"               = "Medial habenula"                          # Pou4f1, Chrna3, Chrnb4, Tac2, Slc5a7
+)
+stopifnot(all(unique(adsc$Cluster_fine) %in% names(fine_annot)))
+adsc$Cluster_annot <- unname(fine_annot[as.character(adsc$Cluster_fine)])
+table(adsc$Cluster_annot)
+```
+```{r, fig.width=22, fig.height=11}
+Idents(adsc) <- "Cluster_annot"
+key.genes <- c("Slc17a7","Slc17a6","Gad1","Satb2","Cux2","Rorb","Fezf2","Foxp2","Syt6","Tshz2","Nr4a2","Prox1","Tcf7l2",
+               "Lhx6","Sst","Pvalb","Vipr2","Vip","Lamp5","Ndnf","Meis2","Tshz1","Calb2","Th","Cdhr1","Drd1","Drd2","Drd3",
+               "Sim1","Pou4f1","Reln","Trp73","Sox11","Aqp4","Mog","Pdgfra","Cx3cr1","Cldn5","Kcnj8","Slc6a13","Slc47a1",
+               "Frzb","Foxj1","Ttr")
+DotPlot(adsc, features = key.genes, group.by = "Cluster_annot") + RotatedAxis()
+```
+
+```{r}
+# Check DEGs for gender, decide whether both genders could be considered together 
+gender.markers <- FindAllMarkers(adsc, group.by="Sex",min.pct=0.05, logfc.threshold = 1,only.pos=T) # 74 genes DE based on sex at LFC=0.25, removed sex-specific genes with LFC>1
+adsc <- subset(adsc,features=setdiff(rownames(adsc),gender.markers$gene))
+adsc$Condition <- paste(adsc$Time, adsc$Genotype, sep="_")
+saveRDS(adsc, "../../AD_Data/scRNA/adsc_labeled.rds")
+```
+
+```{r}
+# Plot cluster representation of fine and coarse annotations across the Groups 
+
+# Which coarse or fine clusters show major gene expression changes, especially at 2mo, bewteen AD vs. Control? 
+
+# Linear model of effects from mouse age and genotype, or model of effects from APP+Tau genes synergy antagonism
+
+```
+
