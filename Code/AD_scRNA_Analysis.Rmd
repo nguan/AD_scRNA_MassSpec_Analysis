@@ -32,6 +32,8 @@ library(ComplexHeatmap)
 library(patchwork)
 library(anndataR)
 library(spacexr)
+library(DESeq2)
+library(clusterProfiler)
 set.seed(10)
 ```
 1. Load dataset
@@ -74,7 +76,7 @@ DimPlot(adsc,reduction="umap",group.by="orig.ident",shuffle=T)
 de.markers <- FindAllMarkers(adsc, group.by="Cluster_fine",min.pct=0.05, logfc.threshold = 0.25,only.pos=T)
 top10 <- de.markers %>% group_by(cluster) %>% subset(p_val_adj<0.05) %>%
   slice_head(n=15) %>% ungroup()
-write.table(top10,file="../AD_scRNA_Cluster_fine_15markers.txt",sep="\t",row.names=F)
+write.table(top10,file="../Analysis/AD_scRNA_Cluster_fine_15markers.txt",sep="\t",row.names=F)
 ```
 ```{r}
 # Proposed annotation of Cluster_fine (FindAllMarkers only.pos + canonical marker panel + literature)
@@ -143,11 +145,269 @@ saveRDS(adsc, "../../AD_Data/scRNA/adsc_labeled.rds")
 ```
 
 ```{r}
+adsc <- readRDS("../../AD_Data/scRNA/adsc_labeled.rds")
+adsc$Cluster_coarse <- droplevels(adsc$Cluster_coarse)
+adsc$Cluster_fine <- droplevels(adsc$Cluster_fine)
 # Plot cluster representation of fine and coarse annotations across the Groups 
+cluster_ident <- as.data.frame.matrix(table(adsc[[c("Condition","Cluster_coarse")]]))
+cell_numbers <- rowSums(cluster_ident)
+clusters_norm <- as.data.frame(table(adsc[[c("Condition","Cluster_coarse")]])/cell_numbers)
+clusters_norm$Condition <- factor(clusters_norm$Condition, levels=c("2mo_WTyp","2mo_AppP","2mo_Ttau","2mo_ApTt", "4mo_WTyp","4mo_AppP","4mo_Ttau","4mo_ApTt", "6mo_WTyp","6mo_AppP","6mo_Ttau","6mo_ApTt"))
+ggplot(clusters_norm, aes(fill=Cluster_coarse,y=Freq, x=Condition))+
+  geom_bar(stat="identity")+labs(x="Condition",y="Fraction")+theme(axis.text.x=element_text(angle=90, vjust=0.5,hjust=1))
+
+# For each age group, calculate which cell type representation are changed, give p.adjusted
+# Replicate = mouse (orig.ident), not cell. Per age, per cell type: quasibinomial GLM on per-mouse counts,
+#   cbind(cells of type, other cells) ~ Genotype (ref = WTyp); quasibinomial models between-mouse overdispersion.
+# padj = BH across cell types within each age x comparison. n = 3/genotype at 2mo, 2/genotype at 4mo and 6mo.
+md <- adsc@meta.data
+ct_counts <- as.data.frame.matrix(table(md$orig.ident, md$Cluster_coarse))
+samp <- unique(md[, c("orig.ident", "Time", "Genotype")]); rownames(samp) <- samp$orig.ident
+samp <- samp[rownames(ct_counts), ]; samp$total <- rowSums(ct_counts)
+prop_res <- list()
+for (age in c("2mo", "4mo", "6mo")) {
+  s <- samp[samp$Time == age, ]; s$Genotype <- relevel(factor(s$Genotype), ref = "WTyp")
+  for (ct in colnames(ct_counts)) {
+    k <- ct_counts[rownames(s), ct]; N <- s$total
+    co <- summary(glm(cbind(k, N - k) ~ Genotype, family = quasibinomial, data = s))$coefficients
+    for (g in setdiff(levels(s$Genotype), "WTyp")) {
+      fW <- mean((k / N)[s$Genotype == "WTyp"]); fG <- mean((k / N)[s$Genotype == g])
+      prop_res[[length(prop_res) + 1]] <- data.frame(
+        Time = age, Comparison = paste(g, "vs WTyp"), Cell_type = ct,
+        frac_WTyp = fW, frac_geno = fG, log2FC = log2(fG / fW),
+        pval = co[paste0("Genotype", g), 4])
+    }
+  }
+}
+prop_res <- do.call(rbind, prop_res)
+prop_res$padj <- ave(prop_res$pval, prop_res$Time, prop_res$Comparison, FUN = function(p) p.adjust(p, "BH"))
+prop_res <- prop_res[order(prop_res$Time, prop_res$Comparison, prop_res$pval), ]
+write.table(prop_res, file = "../Analysis/AD_scRNA_Cluster_coarse_fraction_tests.txt", sep = "\t", row.names = FALSE)
+prop_res %>% filter(pval < 0.05)
 
 # Which coarse or fine clusters show major gene expression changes, especially at 2mo, bewteen AD vs. Control? 
 
 # Linear model of effects from mouse age and genotype, or model of effects from APP+Tau genes synergy antagonism
 
+```
+```{r}
+# Overview of changes in each cell type using PCA of pseudobulk per sample-cell type
+library(ggrepel)
+# Pseudobulk: sum counts per sample (orig.ident) x Cluster_coarse
+pb <- AggregateExpression(adsc, assays = "originalexp", group.by = c("orig.ident", "Cluster_coarse"),
+                          return.seurat = FALSE)$originalexp          # genes x "sample_celltype"
+meta_s <- unique(adsc@meta.data[, c("orig.ident", "Group", "Sex", "Time", "Genotype")])
+rownames(meta_s) <- gsub("_", "-", meta_s$orig.ident)                  # AggregateExpression replaces "_" with "-"
+n_cells <- table(gsub("_", "-", adsc$orig.ident), gsub("_", "-", adsc$Cluster_coarse))
+
+pca_plots <- list(); pca_res <- list()
+for (ct in levels(droplevels(factor(adsc$Cluster_coarse)))) {
+  ct_ <- gsub("_", "-", ct)
+  cols <- grep(paste0("_", ct_, "$"), colnames(pb), value = TRUE)
+  samples <- sub(paste0("_", ct_, "$"), "", cols)
+  keep <- n_cells[samples, ct_] >= 10                                  # drop sample-cell type pairs with < 10 cells
+  m <- as.matrix(pb[, cols[keep], drop = FALSE]); colnames(m) <- samples[keep]
+  m <- round(m); m <- m[rowMeans(m >= 5) >= 0.5, ]                     # DESeq2 needs integers; keep genes expressed in >= half the samples
+  dds <- DESeq2::DESeqDataSetFromMatrix(m, colData = meta_s[colnames(m), ], design = ~ 1)
+  vsd <- SummarizedExperiment::assay(DESeq2::vst(dds, blind = TRUE))   # variance-stabilized (log2-like) expression
+  hv <- head(order(apply(vsd, 1, var), decreasing = TRUE), 2000)       # top 2000 variable genes
+  pc <- prcomp(t(vsd[hv, ]), center = TRUE, scale. = FALSE)
+  ve <- round(100 * pc$sdev^2 / sum(pc$sdev^2), 1)
+  df <- data.frame(pc$x[, 1:2], meta_s[colnames(m), ], n = as.integer(n_cells[colnames(m), ct_]))
+  pca_res[[ct]] <- df
+  pca_plots[[ct]] <- ggplot(df, aes(PC1, PC2, color = Genotype, shape = Time)) +
+    geom_point(size = 2.5) +
+    labs(title = paste0(ct, " (", nrow(df), " samples)"),
+         x = paste0("PC1 (", ve[1], "%)"), y = paste0("PC2 (", ve[2], "%)")) +
+    theme_bw(base_size = 9)
+}
+wrap_plots(pca_plots, ncol = 3) + plot_layout(guides = "collect")
+```
+```{r, fig.width=14, fig.height=12}
+# Same pseudobulk PCA, 2mo samples only (reuses pb, meta_s, n_cells from the chunk above).
+# VST and top-2000 variable genes are recomputed on the 2mo samples, so the PCs reflect variation within 2mo.
+samples_2mo <- rownames(meta_s)[meta_s$Time == "2mo"]
+pca_plots_2mo <- list(); pca_res_2mo <- list()
+for (ct in levels(droplevels(factor(adsc$Cluster_coarse)))) {
+  ct_ <- gsub("_", "-", ct)
+  cols <- paste0(samples_2mo, "_", ct_)
+  cols <- cols[cols %in% colnames(pb)]
+  samples <- sub(paste0("_", ct_, "$"), "", cols)
+  keep <- n_cells[samples, ct_] >= 10
+  m <- round(as.matrix(pb[, cols[keep], drop = FALSE])); colnames(m) <- samples[keep]
+  m <- m[rowMeans(m >= 5) >= 0.5, ]
+  dds <- DESeq2::DESeqDataSetFromMatrix(m, colData = meta_s[colnames(m), ], design = ~ 1)
+  vsd <- SummarizedExperiment::assay(DESeq2::vst(dds, blind = TRUE))
+  hv <- head(order(apply(vsd, 1, var), decreasing = TRUE), 2000)
+  pc <- prcomp(t(vsd[hv, ]), center = TRUE, scale. = FALSE)
+  ve <- round(100 * pc$sdev^2 / sum(pc$sdev^2), 1)
+  df <- data.frame(pc$x[, 1:2], meta_s[colnames(m), ], n = as.integer(n_cells[colnames(m), ct_]))
+  pca_res_2mo[[ct]] <- df
+  pca_plots_2mo[[ct]] <- ggplot(df, aes(PC1, PC2, color = Genotype, shape = Sex)) +
+    geom_point(size = 3) +
+    labs(title = paste0(ct, " - 2mo (", nrow(df), " samples)"),
+         x = paste0("PC1 (", ve[1], "%)"), y = paste0("PC2 (", ve[2], "%)")) +
+    theme_bw(base_size = 9)
+}
+wrap_plots(pca_plots_2mo, ncol = 3) + plot_layout(guides = "collect")
+
+```
+
+```{r}
+# Which coarse or fine clusters show major gene expression changes, especially at 2mo, between each AD genotype vs. Control?
+# FindMarkers (Wilcoxon, cell-level) per Cluster_coarse at 2mo: each genotype vs WTyp
+adsc_2mo <- subset(adsc, subset = Time == "2mo")
+adsc_2mo$Cluster_coarse <- droplevels(factor(adsc_2mo$Cluster_coarse))
+genos <- c("AppP", "Ttau", "ApTt")
+deg_2mo <- list()
+for (ct in levels(adsc_2mo$Cluster_coarse)) {
+  obj_ct <- subset(adsc_2mo, subset = Cluster_coarse == ct)
+  for (g in genos) {
+    res <- FindMarkers(obj_ct, group.by = "Genotype", ident.1 = g, ident.2 = "WTyp",
+                       logfc.threshold = 0.25, min.pct = 0.1)
+    if (nrow(res) == 0) next
+    deg_2mo[[paste(ct, g)]] <- data.frame(cell_type = ct, comparison = paste(g, "vs WTyp"),
+                                          gene = rownames(res), res, row.names = NULL)
+  }
+}
+deg_2mo <- do.call(rbind, deg_2mo)
+write.table(deg_2mo, file = "../Analysis/AD_scRNA_2mo_Cluster_coarse_DEGs_vs_WTyp.txt", sep = "\t", row.names = FALSE)
+# Excel: significant DEGs only (p_val_adj < 0.05), one sheet per comparison x cell type, sorted by avg_log2FC (ascending: most down first)
+# sheet name = "<genotype>_<cell type>" (e.g. "AppP_Excitatory neurons"; Excel caps names at 31 characters)
+# comparisons with no significant DEGs get no sheet
+deg_sig <- deg_2mo[deg_2mo$p_val_adj < 0.05, ]
+deg_sig$sheet <- paste(sub(" vs WTyp", "", deg_sig$comparison), deg_sig$cell_type, sep = "_")
+deg_sheets <- lapply(split(deg_sig, deg_sig$sheet), function(x)
+  x[order(x$avg_log2FC), setdiff(names(x), "sheet")])
+deg_sheets <- deg_sheets[order(sub("_.*", "", names(deg_sheets)), names(deg_sheets))]   # group sheets by genotype
+openxlsx::write.xlsx(deg_sheets, file = "../Analysis/AD_scRNA_2mo_Cluster_coarse_DEGs_vs_WTyp.xlsx",
+                     firstRow = TRUE, colWidths = "auto", overwrite = TRUE)
+# number of significant DEGs (p_val_adj < 0.05) per cell type x comparison, split by direction
+deg_2mo %>% filter(p_val_adj < 0.05) %>%
+  mutate(direction = ifelse(avg_log2FC > 0, "up", "down")) %>%
+  dplyr::count(cell_type, comparison, direction) %>%   # dplyr:: because matrixStats::count masks it
+  tidyr::pivot_wider(names_from = c(comparison, direction), values_from = n, values_fill = 0)
+
+# Linear model of effects from mouse age and genotype, or model of effects from APP+Tau genes synergy antagonism
+
+```
+```{r}
+# Hallmark pathway enrichment (clusterProfiler), 2mo: Excitatory neurons (all 3 comparisons) + Interneurons (AppP)
+# Gene sets: mouse-native MSigDB Hallmark (MH) via msigdbr (gene symbols, no org.Mm.eg.db needed).
+# (1) ORA: enricher() on up- and down-regulated DEGs (p_val_adj < 0.05) separately,
+#     universe = genes detected in >= 10% of that cell type's 2mo cells.
+# (2) GSEA: GSEA() on ALL genes ranked by avg_log2FC (FindMarkers rerun with logfc.threshold = 0,
+#     because the DEG table above only kept |log2FC| > 0.25). NES > 0 = up in genotype, < 0 = down.
+library(clusterProfiler)
+hallmark <- msigdbr::msigdbr(db_species = "MM", species = "Mus musculus", collection = "MH")[, c("gs_name", "gene_symbol")]
+enr_sets <- list(c("Excitatory neurons", "AppP"), c("Excitatory neurons", "Ttau"),
+                 c("Excitatory neurons", "ApTt"), c("Interneurons", "AppP"))
+universe_ct <- list(); ora_res <- list(); gsea_res <- list(); ranks_list <- list()
+for (s in enr_sets) {
+  ct <- s[1]; g <- s[2]; cmp <- paste(g, "vs WTyp")
+  obj_ct <- subset(adsc_2mo, subset = Cluster_coarse == ct)
+  if (is.null(universe_ct[[ct]])) {
+    cnt <- GetAssayData(obj_ct, layer = "counts")
+    universe_ct[[ct]] <- rownames(cnt)[Matrix::rowMeans(cnt > 0) >= 0.1]
+  }
+  # (1) ORA, up and down separately
+  d <- deg_2mo[deg_2mo$cell_type == ct & deg_2mo$comparison == cmp & deg_2mo$p_val_adj < 0.05, ]
+  for (dir in c("up", "down")) {
+    genes <- if (dir == "up") d$gene[d$avg_log2FC > 0] else d$gene[d$avg_log2FC < 0]
+    if (length(genes) < 5) next
+    e <- enricher(genes, TERM2GENE = hallmark, universe = union(universe_ct[[ct]], genes),
+                  pvalueCutoff = 1, qvalueCutoff = 1, minGSSize = 10, maxGSSize = 500)
+    if (!is.null(e)) ora_res[[paste(ct, cmp, dir, sep = " | ")]] <- e
+  }
+  # (2) GSEA on the full ranked list
+  full <- FindMarkers(obj_ct, group.by = "Genotype", ident.1 = g, ident.2 = "WTyp",
+                      logfc.threshold = 0, min.pct = 0.1)
+  ranks <- sort(setNames(full$avg_log2FC, rownames(full)), decreasing = TRUE)
+  ranks_list[[paste(ct, cmp, sep = " | ")]] <- ranks                 # reused by the GO:BP chunk
+  set.seed(1)
+  gsea_res[[paste(ct, cmp, sep = " | ")]] <- GSEA(ranks, TERM2GENE = hallmark, pvalueCutoff = 1,
+                                                  minGSSize = 10, maxGSSize = 500, eps = 0, verbose = FALSE)
+}
+ora_tab <- do.call(rbind, lapply(names(ora_res), function(n) {
+  x <- as.data.frame(ora_res[[n]]); p <- strsplit(n, " \\| ")[[1]]
+  if (nrow(x) == 0) return(NULL)
+  data.frame(cell_type = p[1], comparison = p[2], direction = p[3],
+             x[, c("ID", "GeneRatio", "BgRatio", "pvalue", "p.adjust", "Count", "geneID")], row.names = NULL)
+}))
+gsea_tab <- do.call(rbind, lapply(names(gsea_res), function(n) {
+  x <- as.data.frame(gsea_res[[n]]); p <- strsplit(n, " \\| ")[[1]]
+  data.frame(cell_type = p[1], comparison = p[2],
+             x[, c("ID", "setSize", "NES", "pvalue", "p.adjust", "core_enrichment")], row.names = NULL)
+}))
+write.table(ora_tab,  file = "../Analysis/AD_scRNA_2mo_DEG_Hallmark_ORA.txt",  sep = "\t", row.names = FALSE)
+write.table(gsea_tab, file = "../Analysis/AD_scRNA_2mo_DEG_Hallmark_GSEA.txt", sep = "\t", row.names = FALSE)
+# significant Hallmarks
+ora_tab %>% filter(p.adjust < 0.05) %>% dplyr::select(cell_type, comparison, direction, ID, GeneRatio, p.adjust)
+gsea_tab %>% filter(p.adjust < 0.05) %>% arrange(cell_type, comparison, NES) %>%
+  dplyr::select(cell_type, comparison, ID, setSize, NES, p.adjust)
+```
+```{r, fig.width=8, fig.height=7}
+# GSEA summary: NES of Hallmarks significant (padj < 0.05) in at least one comparison
+sig_ids <- unique(gsea_tab$ID[gsea_tab$p.adjust < 0.05])
+gsea_tab %>% filter(ID %in% sig_ids) %>%
+  mutate(set = paste(cell_type, comparison, sep = "\n"), ID = sub("HALLMARK_", "", ID)) %>%
+  ggplot(aes(set, reorder(ID, NES), color = NES, size = -log10(p.adjust))) +
+  geom_point() + geom_point(data = ~ subset(.x, p.adjust < 0.05), shape = 1, color = "black") +
+  scale_color_gradient2(low = "blue", mid = "grey90", high = "red") +
+  labs(x = NULL, y = NULL, title = "Hallmark GSEA, 2mo vs WTyp (circled: padj < 0.05)") +
+  theme_bw(base_size = 9) + theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+```{r}
+# GO:BP enrichment, same 4 DEG sets (reuses enr_sets, universe_ct, ranks_list from the Hallmark chunk)
+# Gene sets: mouse-native MSigDB GO:BP (M5) via msigdbr.
+# (1) ORA on up / down DEGs; (2) GSEA on the full log2FC ranking.
+go_bp <- msigdbr::msigdbr(db_species = "MM", species = "Mus musculus", collection = "M5",
+                          subcollection = "GO:BP")[, c("gs_name", "gene_symbol")]
+go_ora <- list(); go_gsea <- list()
+for (s in enr_sets) {
+  ct <- s[1]; cmp <- paste(s[2], "vs WTyp"); key <- paste(ct, cmp, sep = " | ")
+  d <- deg_2mo[deg_2mo$cell_type == ct & deg_2mo$comparison == cmp & deg_2mo$p_val_adj < 0.05, ]
+  for (dir in c("up", "down")) {
+    genes <- if (dir == "up") d$gene[d$avg_log2FC > 0] else d$gene[d$avg_log2FC < 0]
+    if (length(genes) < 5) next
+    e <- enricher(genes, TERM2GENE = go_bp, universe = union(universe_ct[[ct]], genes),
+                  pvalueCutoff = 1, qvalueCutoff = 1, minGSSize = 15, maxGSSize = 500)
+    if (!is.null(e)) go_ora[[paste(key, dir, sep = " | ")]] <- e
+  }
+  set.seed(1)
+  go_gsea[[key]] <- GSEA(ranks_list[[key]], TERM2GENE = go_bp, pvalueCutoff = 1,
+                         minGSSize = 15, maxGSSize = 500, eps = 0, verbose = FALSE)
+}
+go_ora_tab <- do.call(rbind, lapply(names(go_ora), function(n) {
+  x <- as.data.frame(go_ora[[n]]); p <- strsplit(n, " \\| ")[[1]]
+  if (nrow(x) == 0) return(NULL)
+  data.frame(cell_type = p[1], comparison = p[2], direction = p[3],
+             x[, c("ID", "GeneRatio", "BgRatio", "pvalue", "p.adjust", "Count", "geneID")], row.names = NULL)
+}))
+go_gsea_tab <- do.call(rbind, lapply(names(go_gsea), function(n) {
+  x <- as.data.frame(go_gsea[[n]]); p <- strsplit(n, " \\| ")[[1]]
+  data.frame(cell_type = p[1], comparison = p[2],
+             x[, c("ID", "setSize", "NES", "pvalue", "p.adjust", "core_enrichment")], row.names = NULL)
+}))
+write.table(go_ora_tab,  file = "../Analysis/AD_scRNA_2mo_DEG_GOBP_ORA.txt",  sep = "\t", row.names = FALSE)
+write.table(go_gsea_tab, file = "../Analysis/AD_scRNA_2mo_DEG_GOBP_GSEA.txt", sep = "\t", row.names = FALSE)
+go_ora_tabO %>% filter(p.adjust < 0.05) %>% dplyr::select(cell_type, comparison, direction, ID, GeneRatio, p.adjust)
+# top 10 up and top 10 down GO:BP terms (GSEA, padj < 0.05) per comparison
+go_gsea_tab %>% filter(p.adjust < 0.05) %>% group_by(cell_type, comparison, sign(NES)) %>%
+  slice_min(p.adjust, n = 10, with_ties = FALSE) %>% ungroup() %>% arrange(cell_type, comparison, -NES) %>%
+  dplyr::select(cell_type, comparison, ID, setSize, NES, p.adjust)
+```
+```{r, fig.width=9, fig.height=10}
+# GO:BP GSEA: top 8 up + top 8 down terms per comparison
+go_top <- go_gsea_tab %>% filter(p.adjust < 0.05) %>% group_by(cell_type, comparison, sign(NES)) %>%
+  slice_min(p.adjust, n = 8, with_ties = FALSE) %>% pull(ID) %>% unique()
+go_gsea_tab %>% filter(ID %in% go_top) %>%
+  mutate(set = paste(cell_type, comparison, sep = "\n"),
+         ID = stringr::str_trunc(tolower(gsub("_", " ", sub("^GOBP_", "", ID))), 60)) %>%
+  ggplot(aes(set, reorder(ID, NES), color = NES, size = -log10(p.adjust))) +
+  geom_point() + geom_point(data = ~ subset(.x, p.adjust < 0.05), shape = 1, color = "black") +
+  scale_color_gradient2(low = "blue", mid = "grey90", high = "red") +
+  labs(x = NULL, y = NULL, title = "GO:BP GSEA, 2mo vs WTyp (circled: padj < 0.05)") +
+  theme_bw(base_size = 8) + theme(axis.text.x = element_text(angle = 45, hjust = 1))
 ```
 
