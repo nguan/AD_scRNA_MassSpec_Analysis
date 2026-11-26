@@ -183,7 +183,7 @@ prop_res <- do.call(rbind, prop_res)
 prop_res$padj <- ave(prop_res$pval, prop_res$Time, prop_res$Comparison, FUN = function(p) p.adjust(p, "BH"))
 prop_res <- prop_res[order(prop_res$Time, prop_res$Comparison, prop_res$pval), ]
 write.table(prop_res, file = "../Analysis/AD_scRNA_Cluster_coarse_fraction_tests.txt", sep = "\t", row.names = FALSE)
-prop_res %>% filter(pval < 0.05)
+prop_res %>% dplyr::filter(pval < 0.05)
 
 # Which coarse or fine clusters show major gene expression changes, especially at 2mo, bewteen AD vs. Control? 
 
@@ -283,7 +283,7 @@ deg_sheets <- deg_sheets[order(sub("_.*", "", names(deg_sheets)), names(deg_shee
 openxlsx::write.xlsx(deg_sheets, file = "../Analysis/AD_scRNA_2mo_Cluster_coarse_DEGs_vs_WTyp.xlsx",
                      firstRow = TRUE, colWidths = "auto", overwrite = TRUE)
 # number of significant DEGs (p_val_adj < 0.05) per cell type x comparison, split by direction
-deg_2mo %>% filter(p_val_adj < 0.05) %>%
+deg_2mo %>% dplyr::filter(p_val_adj < 0.05) %>%
   mutate(direction = ifelse(avg_log2FC > 0, "up", "down")) %>%
   dplyr::count(cell_type, comparison, direction) %>%   # dplyr:: because matrixStats::count masks it
   tidyr::pivot_wider(names_from = c(comparison, direction), values_from = n, values_fill = 0)
@@ -299,9 +299,13 @@ deg_2mo %>% filter(p_val_adj < 0.05) %>%
 # (2) GSEA: GSEA() on ALL genes ranked by avg_log2FC (FindMarkers rerun with logfc.threshold = 0,
 #     because the DEG table above only kept |log2FC| > 0.25). NES > 0 = up in genotype, < 0 = down.
 library(clusterProfiler)
+deg_sig_neurons <- deg_sig[deg_sig$cell_type %in% c("Excitatory neurons","Interneurons"),]
 hallmark <- msigdbr::msigdbr(db_species = "MM", species = "Mus musculus", collection = "MH")[, c("gs_name", "gene_symbol")]
 enr_sets <- list(c("Excitatory neurons", "AppP"), c("Excitatory neurons", "Ttau"),
                  c("Excitatory neurons", "ApTt"), c("Interneurons", "AppP"))
+# Plot Volcano plot
+# for up and down regulated, do DESeq 
+
 universe_ct <- list(); ora_res <- list(); gsea_res <- list(); ranks_list <- list()
 for (s in enr_sets) {
   ct <- s[1]; g <- s[2]; cmp <- paste(g, "vs WTyp")
@@ -342,20 +346,46 @@ gsea_tab <- do.call(rbind, lapply(names(gsea_res), function(n) {
 write.table(ora_tab,  file = "../Analysis/AD_scRNA_2mo_DEG_Hallmark_ORA.txt",  sep = "\t", row.names = FALSE)
 write.table(gsea_tab, file = "../Analysis/AD_scRNA_2mo_DEG_Hallmark_GSEA.txt", sep = "\t", row.names = FALSE)
 # significant Hallmarks
-ora_tab %>% filter(p.adjust < 0.05) %>% dplyr::select(cell_type, comparison, direction, ID, GeneRatio, p.adjust)
-gsea_tab %>% filter(p.adjust < 0.05) %>% arrange(cell_type, comparison, NES) %>%
+ora_tab %>% dplyr::filter(p.adjust < 0.05) %>% dplyr::select(cell_type, comparison, direction, ID, GeneRatio, p.adjust)
+gsea_tab %>% dplyr::filter(p.adjust < 0.05) %>% arrange(cell_type, comparison, NES) %>%
   dplyr::select(cell_type, comparison, ID, setSize, NES, p.adjust)
 ```
 ```{r, fig.width=8, fig.height=7}
 # GSEA summary: NES of Hallmarks significant (padj < 0.05) in at least one comparison
 sig_ids <- unique(gsea_tab$ID[gsea_tab$p.adjust < 0.05])
-gsea_tab %>% filter(ID %in% sig_ids) %>%
+gsea_tab %>% dplyr::filter(ID %in% sig_ids) %>%
   mutate(set = paste(cell_type, comparison, sep = "\n"), ID = sub("HALLMARK_", "", ID)) %>%
   ggplot(aes(set, reorder(ID, NES), color = NES, size = -log10(p.adjust))) +
   geom_point() + geom_point(data = ~ subset(.x, p.adjust < 0.05), shape = 1, color = "black") +
   scale_color_gradient2(low = "blue", mid = "grey90", high = "red") +
   labs(x = NULL, y = NULL, title = "Hallmark GSEA, 2mo vs WTyp (circled: padj < 0.05)") +
   theme_bw(base_size = 9) + theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+```{r, fig.width=7, fig.height=5.5}
+# GSEA bubble plot per comparison: Hallmarks with padj < 0.25 (standard GSEA FDR cutoff), top 12 per direction
+# shared x / color / size scales so the 4 plots are comparable
+# x = NES, size = number of leading-edge (core) genes, color = -log10(padj); black outline = padj < 0.05
+gsea_bubble <- lapply(names(gsea_res), function(n) {
+  x <- as.data.frame(gsea_res[[n]]) %>%
+    dplyr::filter(p.adjust < 0.25) %>%
+    mutate(core_n = lengths(strsplit(core_enrichment, "/")),
+           dir = ifelse(NES > 0, "up", "down"),
+           ID = sub("HALLMARK_", "", ID)) %>%
+    group_by(dir) %>% slice_min(p.adjust, n = 12, with_ties = FALSE) %>% ungroup()
+  ggplot(x, aes(NES, reorder(ID, NES), size = core_n, color = -log10(p.adjust))) +
+    geom_vline(xintercept = 0, linetype = "dashed", color = "grey60") +
+    geom_point() +
+    geom_point(data = subset(x, p.adjust < 0.05), shape = 1, color = "black", stroke = 0.8) +
+    scale_color_gradient(low = "#9ecae1", high = "#cb181d", limits = c(0.6, 3), oob = scales::squish) +   # shared across plots
+    scale_x_continuous(limits = c(-2.3, 2.3)) +
+    scale_size_continuous(range = c(2, 7), limits = c(1, 60)) +
+    labs(x = "NES (> 0: up in genotype)", y = NULL, size = "Core genes",
+         color = expression(-log[10]~padj), title = sub(" \\| ", ": ", n),
+         subtitle = "Hallmark GSEA, 2mo (padj < 0.25; outlined: padj < 0.05)") +
+    theme_bw(base_size = 10)
+})
+names(gsea_bubble) <- names(gsea_res)
+gsea_bubble
 ```
 ```{r}
 # GO:BP enrichment, same 4 DEG sets (reuses enr_sets, universe_ct, ranks_list from the Hallmark chunk)
@@ -391,17 +421,17 @@ go_gsea_tab <- do.call(rbind, lapply(names(go_gsea), function(n) {
 }))
 write.table(go_ora_tab,  file = "../Analysis/AD_scRNA_2mo_DEG_GOBP_ORA.txt",  sep = "\t", row.names = FALSE)
 write.table(go_gsea_tab, file = "../Analysis/AD_scRNA_2mo_DEG_GOBP_GSEA.txt", sep = "\t", row.names = FALSE)
-go_ora_tabO %>% filter(p.adjust < 0.05) %>% dplyr::select(cell_type, comparison, direction, ID, GeneRatio, p.adjust)
+go_ora_tab %>% dplyr::filter(p.adjust < 0.05) %>% dplyr::select(cell_type, comparison, direction, ID, GeneRatio, p.adjust)
 # top 10 up and top 10 down GO:BP terms (GSEA, padj < 0.05) per comparison
-go_gsea_tab %>% filter(p.adjust < 0.05) %>% group_by(cell_type, comparison, sign(NES)) %>%
+go_gsea_tab %>% dplyr::filter(p.adjust < 0.05) %>% group_by(cell_type, comparison, sign(NES)) %>%
   slice_min(p.adjust, n = 10, with_ties = FALSE) %>% ungroup() %>% arrange(cell_type, comparison, -NES) %>%
   dplyr::select(cell_type, comparison, ID, setSize, NES, p.adjust)
 ```
 ```{r, fig.width=9, fig.height=10}
 # GO:BP GSEA: top 8 up + top 8 down terms per comparison
-go_top <- go_gsea_tab %>% filter(p.adjust < 0.05) %>% group_by(cell_type, comparison, sign(NES)) %>%
+go_top <- go_gsea_tab %>% dplyr::filter(p.adjust < 0.05) %>% group_by(cell_type, comparison, sign(NES)) %>%
   slice_min(p.adjust, n = 8, with_ties = FALSE) %>% pull(ID) %>% unique()
-go_gsea_tab %>% filter(ID %in% go_top) %>%
+go_gsea_tab %>% dplyr::filter(ID %in% go_top) %>%
   mutate(set = paste(cell_type, comparison, sep = "\n"),
          ID = stringr::str_trunc(tolower(gsub("_", " ", sub("^GOBP_", "", ID))), 60)) %>%
   ggplot(aes(set, reorder(ID, NES), color = NES, size = -log10(p.adjust))) +
@@ -411,3 +441,158 @@ go_gsea_tab %>% filter(ID %in% go_top) %>%
   theme_bw(base_size = 8) + theme(axis.text.x = element_text(angle = 45, hjust = 1))
 ```
 
+
+```{r}
+# DEGs within excitatory neuron subclusters (Cluster_annot), 2mo: each genotype vs WTyp
+# Splits the coarse "Excitatory neurons" result above into its 6 Cluster_annot subclusters.
+# Same test as the coarse analysis (Wilcoxon, cell-level, logfc.threshold = 0.25, min.pct = 0.1).
+# Note: cells, not mice, are the replicates (n = 3 mice/genotype), so p-values are optimistic; smaller subclusters have less power.
+exc_sub <- adsc_2mo@meta.data %>% dplyr::filter(Cluster_coarse == "Excitatory neurons") %>%
+  dplyr::count(Cluster_annot, sort = TRUE) %>% pull(Cluster_annot)
+table(adsc_2mo$Cluster_annot, adsc_2mo$Genotype)[exc_sub, ]   # cells per subcluster x genotype
+deg_exc <- list()
+for (ct in exc_sub) {
+  obj_ct <- subset(adsc_2mo, subset = Cluster_annot == ct)
+  for (g in genos) {
+    res <- FindMarkers(obj_ct, group.by = "Genotype", ident.1 = g, ident.2 = "WTyp",
+                       logfc.threshold = 0.25, min.pct = 0.1)
+    if (nrow(res) == 0) next
+    deg_exc[[paste(ct, g)]] <- data.frame(subcluster = ct, comparison = paste(g, "vs WTyp"),
+                                          gene = rownames(res), res, row.names = NULL)
+  }
+}
+deg_exc <- do.call(rbind, deg_exc)
+write.table(deg_exc, file = "../Analysis/AD_scRNA_2mo_ExcSubcluster_DEGs_vs_WTyp.txt", sep = "\t", row.names = FALSE)
+deg_exc_sig <- deg_exc[deg_exc$p_val_adj < 0.05, ]
+deg_exc_sig$sheet <- substr(gsub("[/\\?*:\\[\\]]", "-",
+  paste(sub(" vs WTyp", "", deg_exc_sig$comparison), deg_exc_sig$subcluster, sep = "_")), 1, 31)
+openxlsx::write.xlsx(lapply(split(deg_exc_sig, deg_exc_sig$sheet), function(x)
+                       x[order(x$avg_log2FC), setdiff(names(x), "sheet")]),
+                     file = "../Analysis/AD_scRNA_2mo_ExcSubcluster_DEGs_vs_WTyp.xlsx",
+                     firstRow = TRUE, colWidths = "auto", overwrite = TRUE)
+# number of significant DEGs per subcluster x comparison
+exc_counts <- deg_exc_sig %>% mutate(direction = ifelse(avg_log2FC > 0, "up", "down")) %>%
+  dplyr::count(subcluster, comparison, direction)
+exc_counts %>% tidyr::pivot_wider(names_from = c(comparison, direction), values_from = n, values_fill = 0)
+```
+```{r, fig.width=9, fig.height=4}
+# DEG counts per subcluster (up to the right, down to the left)
+ggplot(exc_counts, aes(x = ifelse(direction == "up", n, -n), y = factor(subcluster, rev(exc_sub)), fill = direction)) +
+  geom_col() + facet_wrap(~ comparison) + geom_vline(xintercept = 0, linewidth = 0.3) +
+  scale_fill_manual(values = c(up = "#D55E00", down = "#0072B2")) +
+  labs(x = "Number of DEGs (padj < 0.05; down < 0 < up)", y = NULL) + theme_bw()
+```
+```{r}
+# Which subclusters drive the coarse Excitatory-neuron DEGs?
+# For each coarse DEG (padj < 0.05): significant in which subclusters, same direction
+coarse_exc <- deg_2mo %>% dplyr::filter(cell_type == "Excitatory neurons", p_val_adj < 0.05) %>%
+  dplyr::select(comparison, gene, coarse_FC = avg_log2FC)
+drivers <- coarse_exc %>%
+  left_join(deg_exc_sig %>% dplyr::select(comparison, gene, subcluster, avg_log2FC),
+            by = c("comparison", "gene"), relationship = "many-to-many") %>%
+  mutate(same_dir = !is.na(subcluster) & sign(avg_log2FC) == sign(coarse_FC))
+# fraction of coarse DEGs recovered (same direction) in each subcluster
+drivers %>% dplyr::filter(same_dir) %>% dplyr::count(comparison, subcluster) %>%
+  left_join(dplyr::count(coarse_exc, comparison, name = "n_coarse"), by = "comparison") %>%
+  mutate(frac = round(n / n_coarse, 2)) %>% arrange(comparison, -n)
+# coarse DEGs not significant in any single subcluster
+drivers %>% group_by(comparison, gene) %>% summarise(any_sub = any(same_dir), .groups = "drop") %>%
+  dplyr::count(comparison, any_sub)
+# subcluster-specific DEGs: significant in exactly one subcluster (and not in the coarse result)
+exc_specific <- deg_exc_sig %>% group_by(comparison, gene) %>% dplyr::filter(n() == 1) %>% ungroup() %>%
+  anti_join(coarse_exc, by = c("comparison", "gene"))
+exc_specific %>% dplyr::count(comparison, subcluster) %>%
+  tidyr::pivot_wider(names_from = comparison, values_from = n, values_fill = 0)
+exc_specific %>% group_by(comparison, subcluster) %>% slice_max(abs(avg_log2FC), n = 5) %>%
+  dplyr::select(comparison, subcluster, gene, avg_log2FC, pct.1, pct.2, p_val_adj) %>% print(n = Inf)
+```
+```{r, fig.width=12, fig.height=9}
+# log2FC heatmap: top 10 up + top 10 down DEGs per comparison (ranked by number of subclusters, then |FC|)
+top_exc <- deg_exc_sig %>% group_by(comparison, gene) %>%
+  summarise(n_sub = n(), mFC = mean(avg_log2FC), .groups = "drop") %>%
+  group_by(comparison, sign(mFC)) %>% arrange(-n_sub, -abs(mFC), .by_group = TRUE) %>% slice_head(n = 10) %>% ungroup()
+deg_exc %>% semi_join(top_exc, by = c("comparison", "gene")) %>%
+  left_join(top_exc %>% dplyr::select(comparison, gene, mFC), by = c("comparison", "gene")) %>%
+  mutate(subcluster = factor(subcluster, exc_sub), sig = p_val_adj < 0.05) %>%
+  ggplot(aes(subcluster, reorder(paste(gene, comparison, sep = "___"), mFC), fill = avg_log2FC)) +
+  geom_tile() + geom_point(data = ~ subset(.x, sig), shape = 8, size = 1) +
+  scale_y_discrete(labels = function(x) sub("___.*", "", x)) + facet_wrap(~ comparison, scales = "free_y") +
+  scale_fill_gradient2(low = "#0072B2", mid = "white", high = "#D55E00") +
+  labs(x = NULL, y = NULL, fill = "log2FC", title = "Top excitatory-subcluster DEGs, 2mo vs WTyp (* padj < 0.05; blank = not tested)") +
+  theme_bw(base_size = 9) + theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+```{r}
+# Per-mouse check of the ApTt DG granule-cell signal: fraction of DG cells expressing each gene, per mouse
+# (cell-level Wilcoxon can be driven by 1-2 mice)
+dg <- subset(adsc_2mo, subset = Cluster_annot == "DG granule cells")
+dg_genes <- c("Pappa", "Penk", "Sema3a", "Fbln2", "Calb1", "Prox1")
+data.frame(mouse = dg$orig.ident, Genotype = dg$Genotype,
+           t(as.matrix(GetAssayData(dg, layer = "counts")[dg_genes, ] > 0))) %>%
+  group_by(Genotype, mouse) %>% summarise(n = n(), across(all_of(dg_genes), ~ round(mean(.), 2)), .groups = "drop")
+```
+
+```{r, fig.width=7, fig.height=4}
+# HALLMARK_TNFA_SIGNALING_VIA_NFKB genes that are DEGs (padj < 0.05, 2mo, any genotype vs WTyp) in Excitatory neurons,
+# 2mo coarse Excitatory neurons, by Genotype: (1) averaged per genotype, (2) cell level
+library(ComplexHeatmap)
+tnf_set <- msigdbr::msigdbr(db_species = "MM", species = "Mus musculus", collection = "MH") %>%
+  dplyr::filter(gs_name == "HALLMARK_TNFA_SIGNALING_VIA_NFKB") %>% pull(gene_symbol) %>% unique()
+tnf_deg <- deg_2mo %>% dplyr::filter(cell_type == "Excitatory neurons", p_val_adj < 0.05, gene %in% tnf_set)
+tnf_deg %>% dplyr::select(comparison, gene, avg_log2FC, pct.1, pct.2, p_val_adj)
+tnf_genes <- tnf_deg %>% group_by(gene) %>% summarise(FC = mean(avg_log2FC)) %>% arrange(FC) %>% pull(gene)
+# row annotation: in which 2mo comparison each gene is a DEG (sign of log2FC)
+deg_mark <- sapply(genos, function(g) {
+  x <- tnf_deg[tnf_deg$comparison == paste(g, "vs WTyp"), ]
+  ifelse(tnf_genes %in% x$gene, ifelse(x$avg_log2FC[match(tnf_genes, x$gene)] > 0, "up", "down"), "n.s.")
+})
+rownames(deg_mark) <- tnf_genes
+row_ha <- rowAnnotation(df = as.data.frame(deg_mark), annotation_name_side = "top",
+  col = setNames(rep(list(c(up = "#D55E00", down = "#0072B2", n.s. = "grey92")), 3), genos),
+  annotation_legend_param = list(title = "2mo DEG", at = c("up", "down", "n.s.")), show_legend = c(TRUE, FALSE, FALSE))
+
+geno_levels <- c("WTyp", "AppP", "Ttau", "ApTt")
+geno_cols <- c(WTyp = "grey60", AppP = "#E69F00", Ttau = "#56B4E9", ApTt = "#009E73")
+exc <- subset(adsc_2mo, subset = Cluster_coarse == "Excitatory neurons")
+exc$Genotype <- factor(exc$Genotype, levels = geno_levels)
+
+# (1) averaged: mean log-normalized expression per genotype, z-scored per gene
+avg <- sapply(geno_levels, function(g)
+  Matrix::rowMeans(GetAssayData(exc, layer = "data")[tnf_genes, exc$Genotype == g, drop = FALSE]))
+avg_z <- t(scale(t(avg)))
+Heatmap(avg_z, name = "z-score", cluster_rows = FALSE, cluster_columns = FALSE,
+        col = circlize::colorRamp2(c(-1.5, 0, 1.5), c("#0072B2", "white", "#D55E00")),
+        top_annotation = HeatmapAnnotation(Genotype = geno_levels, col = list(Genotype = geno_cols), show_legend = FALSE),
+        left_annotation = row_ha, border = TRUE, column_names_rot = 0, column_names_centered = TRUE,
+        column_title = "2mo Excitatory neurons: TNFa/NF-kB DEGs, mean per genotype")
+```
+```{r, fig.width=10, fig.height=4}
+# (2) cell level: up to 500 random cells per genotype, log-normalized expression scaled per gene (clipped at +/-2.5)
+set.seed(1)
+cells <- unlist(lapply(split(colnames(exc), exc$Genotype), function(x) sample(x, min(500, length(x)))))
+m <- as.matrix(GetAssayData(exc, layer = "data")[tnf_genes, cells])
+m_z <- pmin(pmax(t(scale(t(m))), -2.5), 2.5)
+cell_geno <- exc$Genotype[cells]
+Heatmap(m_z, name = "scaled\nexpr", cluster_rows = FALSE, show_column_names = FALSE,
+        cluster_columns = TRUE, cluster_column_slices = FALSE, show_column_dend = FALSE,   # cells clustered within each genotype
+        heatmap_legend_param = list(at = c(-2.5, 0, 2.5)),
+        col = circlize::colorRamp2(c(-2.5, 0, 2.5), c("#0072B2", "white", "#D55E00")),
+        column_split = cell_geno, column_gap = unit(1.5, "mm"),
+        top_annotation = HeatmapAnnotation(Genotype = as.character(cell_geno), col = list(Genotype = geno_cols), show_legend = FALSE),
+        left_annotation = row_ha, use_raster = TRUE)
+```
+```{r, fig.width=7, fig.height=7}
+# TNFa/NF-kB is significant for ApTt by GSEA (NES = 1.74, padj = 0.015) but only Inhba and Ptgs2 pass the DEG cutoff,
+# so also show the GSEA leading-edge (core) genes for ApTt vs WTyp, mean per genotype (z-scored), ordered by ApTt log2FC
+le_genes <- strsplit(gsea_tab$core_enrichment[gsea_tab$cell_type == "Excitatory neurons" &
+                     gsea_tab$comparison == "ApTt vs WTyp" & gsea_tab$ID == "HALLMARK_TNFA_SIGNALING_VIA_NFKB"], "/")[[1]]
+le_fc <- ranks_list[["Excitatory neurons | ApTt vs WTyp"]][le_genes]
+le_avg <- sapply(geno_levels, function(g)
+  Matrix::rowMeans(GetAssayData(exc, layer = "data")[le_genes, exc$Genotype == g, drop = FALSE]))
+Heatmap(t(scale(t(le_avg))), name = "z-score", cluster_rows = FALSE, cluster_columns = FALSE,
+        row_order = order(-le_fc), border = TRUE, column_names_rot = 0, column_names_centered = TRUE,
+        col = circlize::colorRamp2(c(-1.5, 0, 1.5), c("#0072B2", "white", "#D55E00")),
+        top_annotation = HeatmapAnnotation(Genotype = geno_levels, col = list(Genotype = geno_cols), show_legend = FALSE),
+        right_annotation = rowAnnotation(`ApTt log2FC` = anno_barplot(le_fc, width = unit(2, "cm"))),
+        row_labels = ifelse(le_genes %in% tnf_genes, paste0(le_genes, " *"), le_genes),
+        column_title = "TNFa/NF-kB GSEA leading edge, ApTt vs WTyp\n2mo Excitatory neurons (* = DEG padj < 0.05)")
+```

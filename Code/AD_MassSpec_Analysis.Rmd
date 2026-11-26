@@ -1,0 +1,416 @@
+---
+title: "AD Mass Spec (KGG ubiquitinome) Analysis"
+output: html_notebook
+---
+
+Male mouse brain, diGly (K-GG) enrichment, Spectronaut DIA PTM site report.
+Groups: 2, 4, 6 months x WT / T22 (tau mutant) / APP / T22-APP (n = 3, except 2mo T22 n = 2).
+Analyses: (4) each mutant genotype vs WT within each age; (4c) factorial model (T22, APP, T22 x APP, and their age
+dependence) using all mice; (6) power / sample size; (7) do sites on the same protein change together?
+
+```{r setup}
+library(tidyverse)
+library(limma)
+library(ComplexHeatmap)
+library(ggrepel)
+library(patchwork)
+ms_dir  <- "../Data/MassSpec/"
+out_dir <- "../Analysis/"
+geno_levels <- c("WT", "T22", "APP", "T22-APP")
+geno_cols   <- c(WT = "grey60", T22 = "#56B4E9", APP = "#E69F00", `T22-APP` = "#009E73")
+```
+
+# 1. Load Spectronaut PTM site report
+```{r}
+raw <- data.table::fread(paste0(ms_dir, "20260715_125303_070626_Song_Male_KGG_LD_HBS_RawPTMSiteReport.tsv"),
+                         data.table = FALSE, na.strings = c("", "NaN", "Filtered"))
+table(raw$PTM.ModificationTitle)   # only GlyGly (K) rows are ubiquitination sites; C/M rows are other modifications
+qcols <- grep("PTM\\.Quantity$", names(raw), value = TRUE)
+# sample metadata from run names, e.g. "[3] 070626_Lucie_DIA_KGG_M2_4_T22.raw.PTM.Quantity"
+meta <- tibble(col = qcols,
+               id  = sub(".*KGG_(M[0-9]+_[0-9]+_[A-Za-z0-9-]+)\\.raw.*", "\\1", qcols)) %>%
+  separate(id, c("Age", "Mouse", "Genotype"), sep = "_", remove = FALSE) %>%
+  mutate(Age = paste0(sub("M", "", Age), "mo"),
+         Genotype = factor(Genotype, geno_levels),
+         Group = paste(Age, Genotype, sep = "_"),
+         Sample = paste0("Male_", Age, "_", Genotype, "_", Mouse))
+table(meta$Age, meta$Genotype)
+```
+
+# 2. Ubiquitination sites: filter, log2, normalize
+```{r}
+kgg <- raw %>% dplyr::filter(PTM.ModificationTitle == "GlyGly (K)")
+mat <- as.matrix(kgg[, meta$col])
+mat[mat == 0] <- NA            # Spectronaut 0 = not quantified (Perseus also treated 0 as missing)
+# Collapse redundant rows: Spectronaut reports one row per site per protein isoform, so the same peptide measurement
+# appears several times at different coordinates (e.g. one Plec peptide = 10 rows). Rows with identical quantity
+# vectors across all runs are one measurement; keep one row, list the other site names in Aliases.
+gene_clean <- sapply(strsplit(kgg$PG.Genes, ";"), function(g) paste(unique(g), collapse = ";"))
+site_lab   <- paste0(gene_clean, "_K", kgg$PTM.SiteLocation,
+                     ifelse(kgg$PTM.Multiplicity > 1, paste0("_M", kgg$PTM.Multiplicity), ""))
+dup_key <- apply(mat, 1, function(x) paste(signif(x, 8), collapse = "|"))
+first   <- !duplicated(dup_key) & rowSums(!is.na(mat)) > 0       # also drops never-quantified rows
+aliases <- tapply(site_lab, dup_key, function(x) paste(unique(x), collapse = ";"))
+n_rows  <- table(dup_key)
+site_info <- kgg[first, ] %>%
+  transmute(Site = PTM.CollapseKey, Gene = gene_clean[first], Protein = PG.ProteinGroups,
+            Description = PG.ProteinDescriptions, Position = PTM.SiteLocation, Multiplicity = PTM.Multiplicity,
+            Peptide = .data[[grep("PTM\\.Group$", names(kgg), value = TRUE)[1]]], Flanking = PTM.FlankingRegion,
+            Label = make.unique(site_lab[first], sep = "_"),
+            n_rows = as.integer(n_rows[dup_key[first]]), Aliases = unname(aliases[dup_key[first]]))
+# raw row -> representative site (used to map the Perseus table)
+site_map <- tibble(Raw_site = kgg$PTM.CollapseKey,
+                   Site = kgg$PTM.CollapseKey[first][match(dup_key, dup_key[first])])
+mat <- mat[first, ]; dimnames(mat) <- list(site_info$Site, meta$Sample)
+lmat <- log2(mat)
+cat(nrow(kgg), "KGG rows ->", nrow(lmat), "unique site measurements;", round(100 * mean(is.na(lmat)), 1), "% missing\n")
+
+# Exclude failed run: Male_6mo_T22-APP_72 quantified ~2,300 sites (others 4,400-6,200), its raw median is ~2 log2 units
+# below the rest, it is a PC1 outlier and has median r = 0.56 to other samples (see QC below). 6mo T22-APP is then n = 2.
+excluded <- "Male_6mo_T22-APP_72"
+meta_all <- meta; lmat_all <- lmat
+meta <- meta %>% dplyr::filter(!Sample %in% excluded); lmat <- lmat[, meta$Sample]
+
+# Filter: >= 2 valid values in every Age x Genotype group, so each contrast is tested on real values (no imputation)
+n_valid <- sapply(split(meta$Sample, meta$Group), function(s) rowSums(!is.na(lmat[, s, drop = FALSE])))
+keep <- apply(n_valid >= 2, 1, all)
+cat(sum(keep), "sites kept after valid-value filter\n")
+lmat_f <- lmat[keep, ]
+# Median normalization on the filtered sites; the same per-sample offsets are applied to all sites (norm_all, for plots)
+offset <- apply(lmat_f, 2, median, na.rm = TRUE) - median(lmat_f, na.rm = TRUE)
+norm     <- sweep(lmat_f, 2, offset)
+norm_all <- sweep(lmat, 2, offset)
+```
+```{r, fig.width=12, fig.height=7}
+# QC: valid values per sample, intensity distributions before / after normalization
+qc_long <- bind_rows(
+  as_tibble(lmat_f, rownames = "Site") %>% mutate(step = "1. log2 raw"),
+  as_tibble(norm,   rownames = "Site") %>% mutate(step = "2. median-normalized")) %>%
+  pivot_longer(-c(Site, step), names_to = "Sample", values_to = "log2Q") %>%
+  left_join(meta, by = "Sample") %>% mutate(Sample = factor(Sample, meta$Sample))
+# top: all 35 runs (excluded run hatched-out with transparency); bottom: the 34 runs analysed
+p_n <- tibble(Sample = factor(meta_all$Sample, meta_all$Sample), n = colSums(!is.na(lmat_all)),
+              Genotype = meta_all$Genotype, used = !meta_all$Sample %in% excluded) %>%
+  ggplot(aes(Sample, n, fill = Genotype, alpha = used)) + geom_col() + scale_fill_manual(values = geno_cols) +
+  scale_alpha_manual(values = c(`TRUE` = 1, `FALSE` = 0.3), guide = "none") +
+  labs(x = NULL, y = "Quantified KGG sites", title = paste("Excluded:", excluded)) +
+  theme_bw() + theme(axis.text.x = element_text(angle = 90, vjust = 0.5, size = 6))
+p_box <- ggplot(qc_long, aes(Sample, log2Q, fill = Genotype)) + geom_boxplot(outlier.shape = NA) +
+  facet_wrap(~ step, ncol = 1) + scale_fill_manual(values = geno_cols) + labs(x = NULL) +
+  theme_bw() + theme(axis.text.x = element_text(angle = 90, vjust = 0.5, size = 7))
+p_n / p_box + plot_layout(heights = c(1, 3), guides = "collect")
+```
+
+# 3. Sample structure
+```{r, fig.width=11, fig.height=4.5}
+complete <- norm[complete.cases(norm), ]
+pca <- prcomp(t(complete), scale. = FALSE)
+ve <- round(100 * summary(pca)$importance[2, 1:2], 1)
+pca_df <- as_tibble(pca$x[, 1:2], rownames = "Sample") %>% left_join(meta, by = "Sample")
+p1 <- ggplot(pca_df, aes(PC1, PC2, color = Genotype, shape = Age)) + geom_point(size = 3) +
+  geom_text_repel(aes(label = Mouse), size = 2.5, show.legend = FALSE) + scale_color_manual(values = geno_cols) +
+  labs(x = paste0("PC1 (", ve[1], "%)"), y = paste0("PC2 (", ve[2], "%)"),
+       title = paste("PCA,", nrow(complete), "sites quantified in all samples")) + theme_bw()
+cc <- cor(norm, use = "pairwise.complete.obs")
+p2 <- tibble(Sample = meta$Sample, Mouse = meta$Mouse, Genotype = meta$Genotype,
+             median_r = apply(cc, 1, function(x) median(x[x < 1]))) %>%
+  ggplot(aes(reorder(Sample, median_r), median_r, fill = Genotype)) + geom_col() + coord_flip() +
+  scale_fill_manual(values = geno_cols) + labs(x = NULL, y = "Median Pearson r to other samples") +
+  theme_bw(base_size = 7)
+p1 + p2 + plot_layout(widths = c(1.4, 1))
+```
+
+# 4. Differential ubiquitination (limma): each genotype vs WT, within age
+```{r}
+grp <- factor(make.names(meta$Group))
+design <- model.matrix(~ 0 + grp); colnames(design) <- levels(grp)
+# contrast names: Male_<age>_<genotype>_vs_WT
+cmp <- expand_grid(Age = c("2mo", "4mo", "6mo"), Genotype = c("T22", "APP", "T22-APP")) %>%
+  mutate(name = paste0("Male_", Age, "_", Genotype, "_vs_WT"),
+         formula = paste0(make.names(paste(Age, Genotype, sep = "_")), " - ", make.names(paste(Age, "WT", sep = "_"))))
+cm <- makeContrasts(contrasts = cmp$formula, levels = design); colnames(cm) <- cmp$name
+# Sample-quality weights (arrayWeights): limma assumes equal variance in every sample; noisier runs
+# (e.g. both 2mo T22 mice, see section 4b) are down-weighted instead of producing inflated fold changes.
+aw <- arrayWeights(norm, design)
+sort(round(setNames(aw, colnames(norm)), 2))[1:8]   # lowest weights = noisiest samples
+fit_cells <- lmFit(norm, design, weights = aw)      # one mean per Age x Genotype cell; reused in 4c and 6
+fit <- contrasts.fit(fit_cells, cm) %>% eBayes(robust = TRUE, trend = TRUE)
+res <- map_dfr(cmp$name, function(cn)
+  topTable(fit, coef = cn, number = Inf, sort.by = "none") %>% as_tibble(rownames = "Site") %>%
+    mutate(contrast = cn)) %>%
+  left_join(site_info, by = "Site") %>%
+  mutate(contrast = factor(contrast, cmp$name),
+         direction = case_when(adj.P.Val < 0.05 & logFC > 0 ~ "up", adj.P.Val < 0.05 & logFC < 0 ~ "down", TRUE ~ "n.s."))
+# number of significant sites (BH adj.P < 0.05 within each contrast)
+res %>% group_by(contrast) %>%
+  summarise(up = sum(direction == "up"), down = sum(direction == "down"), .groups = "drop")
+```
+```{r}
+# Wide table: one row per site; <contrast>_log2FC / _P / _adjP columns + normalized group means
+wide <- res %>% dplyr::select(Site, contrast, log2FC = logFC, P = P.Value, adjP = adj.P.Val) %>%
+  pivot_wider(names_from = contrast, values_from = c(log2FC, P, adjP), names_glue = "{contrast}_{.value}")
+grp_means <- sapply(split(meta$Sample, paste0("Male_", meta$Group, "_mean")), function(s) rowMeans(norm[, s], na.rm = TRUE))
+wide <- site_info %>% dplyr::filter(Site %in% rownames(norm)) %>% left_join(wide, by = "Site") %>%
+  left_join(as_tibble(grp_means, rownames = "Site"), by = "Site")
+write.table(wide, paste0(out_dir, "AD_MassSpec_Male_KGG_limma.txt"), sep = "\t", row.names = FALSE, quote = FALSE)
+openxlsx::write.xlsx(
+  c(list(All_sites = wide),
+    split(res %>% dplyr::filter(adj.P.Val < 0.05) %>% arrange(logFC) %>%
+            dplyr::select(Label, Gene, Position, Description, logFC, AveExpr, P.Value, adj.P.Val, Site, Flanking),
+          res$contrast[res$adj.P.Val < 0.05]) %>% setNames(sub("^Male_", "", names(.)))),
+  paste0(out_dir, "AD_MassSpec_Male_KGG_limma.xlsx"), firstRow = TRUE, colWidths = "auto", overwrite = TRUE)
+```
+```{r, fig.width=12, fig.height=11}
+# Volcano plots (red/blue = adj.P < 0.05; top 6 per side labeled)
+lab <- res %>% dplyr::filter(direction != "n.s.") %>% group_by(contrast, direction) %>% slice_min(P.Value, n = 6)
+ggplot(res, aes(logFC, -log10(P.Value), color = direction)) +
+  geom_point(size = 0.6, alpha = 0.6) +
+  geom_text_repel(data = lab, aes(label = Label), size = 2.3, max.overlaps = 30, show.legend = FALSE) +
+  scale_color_manual(values = c(up = "#D55E00", down = "#0072B2", n.s. = "grey75")) +
+  facet_wrap(~ contrast, ncol = 3) + labs(x = "log2FC (mutant vs WT)", y = "-log10 P") + theme_bw()
+```
+```{r, fig.width=7, fig.height=9}
+# Heatmap: sites significant in >= 1 contrast, log2FC vs WT per age
+sig_sites <- unique(res$Site[res$adj.P.Val < 0.05])
+if (length(sig_sites) > 1) {
+  fc <- res %>% dplyr::filter(Site %in% sig_sites) %>% dplyr::select(Label, contrast, logFC) %>%
+    pivot_wider(names_from = contrast, values_from = logFC) %>% column_to_rownames("Label") %>% as.matrix()
+  star <- res %>% dplyr::filter(Site %in% sig_sites) %>% dplyr::select(Label, contrast, adj.P.Val) %>%
+    pivot_wider(names_from = contrast, values_from = adj.P.Val) %>% column_to_rownames("Label") %>% as.matrix()
+  lim <- quantile(abs(fc), 0.98)
+  Heatmap(fc, name = "log2FC", cluster_columns = FALSE, show_row_names = nrow(fc) <= 80,
+          row_names_gp = gpar(fontsize = 6), column_labels = sub("^Male_", "", colnames(fc)),
+          column_split = factor(sub("^Male_([0-9]mo).*", "\\1", colnames(fc))),
+          col = circlize::colorRamp2(c(-lim, 0, lim), c("#0072B2", "white", "#D55E00")),
+          cell_fun = function(j, i, x, y, w, h, f) if (star[i, j] < 0.05) grid.text("*", x, y, gp = gpar(fontsize = 7)),
+          column_title = "KGG sites with adj.P < 0.05 in any contrast (* = significant)")
+}
+```
+```{r, fig.width=12, fig.height=9}
+# Transgene products: human MAPT (hsMAPT, T22 transgene; in the search database) and mouse App / Mapt KGG sites.
+# All sites shown (no valid-value filter), median-normalized; missing = not quantified (hsMAPT is expected absent in WT / APP).
+as_tibble(norm_all, rownames = "Site") %>% left_join(site_info, by = "Site") %>%
+  dplyr::filter(Gene %in% c("hsMAPT", "App", "Mapt")) %>% dplyr::distinct(Label, .keep_all = TRUE) %>%
+  pivot_longer(all_of(meta$Sample), names_to = "Sample", values_to = "log2Q") %>% left_join(meta, by = "Sample") %>%
+  dplyr::filter(!is.na(log2Q)) %>%
+  ggplot(aes(Age, log2Q, color = Genotype)) +
+  geom_point(position = position_dodge(width = 0.6), size = 1.2) +
+  stat_summary(fun = mean, geom = "crossbar", width = 0.12, linewidth = 0.3, position = position_dodge(width = 0.6)) +
+  facet_wrap(~ Label, scales = "free_y", ncol = 6) + scale_color_manual(values = geno_cols, drop = FALSE) +
+  labs(x = NULL, y = "log2 quantity (normalized)") + theme_bw(base_size = 8)
+```
+
+# 4b. How robust is 2mo T22 vs WT? (n = 2 T22 mice)
+```{r}
+# Checks on 2mo T22 (n = 2), which is the only per-age contrast with many non-transgene hits before weighting
+m2  <- meta %>% dplyr::filter(Age == "2mo")
+X2  <- norm[, m2$Sample]
+wt2 <- m2$Sample[m2$Genotype == "WT"]; t22 <- m2$Sample[m2$Genotype == "T22"]
+# (1) noise per sample: SD of the deviation from the 2mo WT mean (typical ~1.0)
+dev_sd <- sapply(m2$Sample, function(s) sd(X2[, s] - rowMeans(X2[, wt2], na.rm = TRUE), na.rm = TRUE))
+round(dev_sd, 2)
+# (2) do the two mice of a genotype share their deviation from WT? (genome-wide correlation)
+pair_cor <- function(p) cor(X2[, p[1]] - rowMeans(X2[, wt2], na.rm = TRUE),
+                            X2[, p[2]] - rowMeans(X2[, wt2], na.rm = TRUE), use = "complete.obs")
+sapply(list(T22 = t22, APP = m2$Sample[m2$Genotype == "APP"][1:2],
+            `T22-APP` = m2$Sample[m2$Genotype == "T22-APP"][1:2]), pair_cor) %>% round(2)
+# (3) null: any 2 APP / T22-APP mice relabeled as one group vs the 3 WT (2mo-only limma)
+n_sig_pair <- function(case, ctrl = wt2) {
+  M <- X2[, c(ctrl, case)]; g <- factor(rep(c("C", "T"), c(length(ctrl), length(case))))
+  ok <- rowSums(!is.na(M[, g == "C"])) >= 2 & rowSums(!is.na(M[, g == "T"])) >= 2
+  f <- eBayes(lmFit(M[ok, ], model.matrix(~ g)), robust = TRUE, trend = TRUE)
+  sum(p.adjust(f$p.value[, 2], "BH") < 0.05)
+}
+null_pairs <- combn(m2$Sample[m2$Genotype %in% c("APP", "T22-APP")], 2, simplify = FALSE)
+c(real_T22_pair = n_sig_pair(t22), null_pairs_max = max(sapply(null_pairs, n_sig_pair)))
+# (4) do the 2mo T22 hits (unweighted fit) persist at 4mo / 6mo T22?
+fit_unw <- lmFit(norm, design) %>% contrasts.fit(cm) %>% eBayes(robust = TRUE, trend = TRUE)
+c(unweighted = sum(p.adjust(fit_unw$p.value[, "Male_2mo_T22_vs_WT"], "BH") < 0.05),
+  sample_weighted = sum(p.adjust(fit$p.value[, "Male_2mo_T22_vs_WT"], "BH") < 0.05))
+hits_unw <- rownames(fit_unw)[p.adjust(fit_unw$p.value[, "Male_2mo_T22_vs_WT"], "BH") < 0.05]
+hits_unw <- hits_unw[!grepl("^hs", site_info$Gene[match(hits_unw, site_info$Site)])]
+fc_h <- fit_unw$coefficients[hits_unw, c("Male_2mo_T22_vs_WT", "Male_4mo_T22_vs_WT", "Male_6mo_T22_vs_WT")]
+rbind(median_abs_log2FC = apply(abs(fc_h), 2, median),
+      same_sign_as_2mo  = colMeans(sign(fc_h) == sign(fc_h[, 1]))) %>% round(2)
+```
+Interpretation: both 2mo T22 runs are noisier than all other 2mo samples, the two T22 mice agree with each other less
+than the APP or T22-APP pairs do, a 2mo-only model finds no significant sites, and the 2mo hits do not recur at 4mo
+or 6mo (sign agreement ~50%, i.e. chance). Treat 2mo T22 (non-hsMAPT) sites as unconfirmed.
+
+# 4c. Factorial model: T22, APP and T22 x APP, using all mice
+Same cell-means fit and sample weights as Section 4; effects are contrasts of the 12 Age x Genotype means.
+Per age a: T22 effect = [(T22 + T22-APP) - (WT + APP)] / 2, APP effect likewise, interaction = T22-APP - T22 - APP + WT
+(> 0 = more than additive). Main effects average over the 3 ages; the age-dependence of each effect is a 2-df F-test
+(4mo - 2mo, 6mo - 2mo). Pooled "vs WT" contrasts average the per-age comparisons (n = 8-9 per side instead of 2-3).
+```{r}
+ages <- c("2mo", "4mo", "6mo")
+v <- function(a, g) as.numeric(colnames(design) == make.names(paste(a, g, sep = "_")))
+T22_a <- function(a) (v(a, "T22") + v(a, "T22-APP") - v(a, "WT") - v(a, "APP")) / 2
+APP_a <- function(a) (v(a, "APP") + v(a, "T22-APP") - v(a, "WT") - v(a, "T22")) / 2
+INT_a <- function(a)  v(a, "T22-APP") - v(a, "T22") - v(a, "APP") + v(a, "WT")
+avg   <- function(f) rowMeans(sapply(ages, f))
+fac <- cbind(
+  T22_vs_WT_pooled     = avg(function(a) v(a, "T22") - v(a, "WT")),
+  APP_vs_WT_pooled     = avg(function(a) v(a, "APP") - v(a, "WT")),
+  `T22-APP_vs_WT_pooled` = avg(function(a) v(a, "T22-APP") - v(a, "WT")),
+  T22_main = avg(T22_a), APP_main = avg(APP_a), T22xAPP = avg(INT_a),
+  # sensitivity: T22 effect without the noisy 2mo T22 cell (T22-APP vs APP at 3 ages + T22 vs WT at 4, 6mo)
+  T22_main_no2moT22 = (v("2mo", "T22-APP") - v("2mo", "APP") + v("4mo", "T22-APP") - v("4mo", "APP") +
+                       v("6mo", "T22-APP") - v("6mo", "APP") + v("4mo", "T22") - v("4mo", "WT") +
+                       v("6mo", "T22") - v("6mo", "WT")) / 5,
+  T22_4v2 = T22_a("4mo") - T22_a("2mo"), T22_6v2 = T22_a("6mo") - T22_a("2mo"),
+  APP_4v2 = APP_a("4mo") - APP_a("2mo"), APP_6v2 = APP_a("6mo") - APP_a("2mo"),
+  INT_4v2 = INT_a("4mo") - INT_a("2mo"), INT_6v2 = INT_a("6mo") - INT_a("2mo"))
+rownames(fac) <- colnames(design)
+fitF <- contrasts.fit(fit_cells, fac) %>% eBayes(robust = TRUE, trend = TRUE)
+t_tests <- c("T22_vs_WT_pooled", "APP_vs_WT_pooled", "T22-APP_vs_WT_pooled", "T22_main", "T22_main_no2moT22",
+             "APP_main", "T22xAPP")
+f_tests <- list(T22_x_Age = c("T22_4v2", "T22_6v2"), APP_x_Age = c("APP_4v2", "APP_6v2"),
+                T22xAPP_x_Age = c("INT_4v2", "INT_6v2"))
+resF <- bind_rows(
+  map_dfr(t_tests, function(cn) topTable(fitF, coef = cn, number = Inf, sort.by = "none") %>%
+            as_tibble(rownames = "Site") %>% mutate(test = cn, stat = t)),
+  map_dfr(names(f_tests), function(cn) topTable(fitF, coef = f_tests[[cn]], number = Inf, sort.by = "none") %>%
+            as_tibble(rownames = "Site") %>% mutate(test = cn, stat = F, logFC = NA_real_))) %>%
+  dplyr::select(Site, test, logFC, stat, AveExpr, P.Value, adj.P.Val) %>%
+  left_join(site_info %>% dplyr::select(Site, Label, Gene), by = "Site") %>%
+  mutate(test = factor(test, c(t_tests, names(f_tests))))
+# significant sites (BH < 0.05 within each test); hsMAPT (transgene) counted separately
+resF %>% group_by(test) %>%
+  summarise(n_sig = sum(adj.P.Val < 0.05), hsMAPT = sum(adj.P.Val < 0.05 & Gene == "hsMAPT"),
+            up = sum(adj.P.Val < 0.05 & Gene != "hsMAPT" & logFC > 0, na.rm = TRUE),
+            down = sum(adj.P.Val < 0.05 & Gene != "hsMAPT" & logFC < 0, na.rm = TRUE), .groups = "drop")
+# non-transgene hits, with whether the effect changes with age
+age_dep <- resF %>% dplyr::filter(test %in% names(f_tests)) %>%
+  transmute(Site, effect = sub("_x_Age", "", test), age_adjP = adj.P.Val)
+resF %>% dplyr::filter(test %in% c(t_tests), adj.P.Val < 0.05, Gene != "hsMAPT") %>%
+  # age_adjP: F-test for age-dependence of that effect (none defined for T22-APP vs WT)
+  mutate(effect = case_when(grepl("^T22xAPP", test) ~ "T22xAPP", grepl("^T22", test) & !grepl("T22-APP", test) ~ "T22",
+                            grepl("^APP", test) ~ "APP", TRUE ~ NA_character_)) %>%
+  left_join(age_dep, by = c("Site", "effect")) %>%
+  arrange(test, adj.P.Val) %>% dplyr::select(test, Label, logFC, adj.P.Val, age_adjP) %>% print(n = Inf)
+wideF <- resF %>% dplyr::select(Site, test, logFC, P = P.Value, adjP = adj.P.Val) %>%
+  pivot_wider(names_from = test, values_from = c(logFC, P, adjP), names_glue = "Male_{test}_{.value}") %>%
+  dplyr::select(where(~ !all(is.na(.x))))
+wideF <- site_info %>% dplyr::filter(Site %in% rownames(norm)) %>% left_join(wideF, by = "Site")
+write.table(wideF, paste0(out_dir, "AD_MassSpec_Male_KGG_factorial.txt"), sep = "\t", row.names = FALSE, quote = FALSE)
+```
+```{r, fig.width=12, fig.height=8}
+resF %>% dplyr::filter(test %in% t_tests) %>%
+  mutate(class = case_when(adj.P.Val >= 0.05 ~ "n.s.", Gene == "hsMAPT" ~ "hsMAPT (transgene)",
+                           logFC > 0 ~ "up", TRUE ~ "down")) %>%
+  { d <- .; ggplot(d, aes(logFC, -log10(P.Value), color = class)) + geom_point(size = 0.6, alpha = 0.6) +
+      geom_text_repel(data = d %>% dplyr::filter(class %in% c("up", "down")) %>% group_by(test) %>% slice_min(P.Value, n = 8),
+                      aes(label = Label), size = 2.3, max.overlaps = 30, show.legend = FALSE) +
+      scale_color_manual(values = c(up = "#D55E00", down = "#0072B2", `hsMAPT (transgene)` = "#7B3294", n.s. = "grey75")) +
+      facet_wrap(~ test, ncol = 3) + labs(x = "log2FC (effect size)", y = "-log10 P") + theme_bw() }
+```
+
+# 5. Comparison with the Perseus analysis
+Perseus file: same 18,888 rows as the Spectronaut report, including 11,973 non-ubiquitination rows (Carbamidomethyl C,
+Oxidation M). Group means of log2(quantity) (zeros as missing, no normalization, no valid-value filter, all 35 runs
+including M6_72) and log2FC = mutant mean - WT mean. No p-values.
+```{r}
+pers <- data.table::fread(paste0(ms_dir, "071526_Song_Male_KGG_PerseusAnalysis.csv"), data.table = FALSE)
+stopifnot(identical(pers$PTM.CollapseKey, raw$PTM.CollapseKey))
+# rename Perseus columns to the same scheme: M2_T22_APP_LFC -> Male_2mo_T22-APP_vs_WT
+pers_fc <- pers %>% dplyr::select(Site = PTM.CollapseKey, Mod = PTM.ModificationTitle, ends_with("_LFC")) %>%
+  rename_with(~ sub("^M([0-9])_(.*)_LFC$", "Male_\\1mo_\\2_vs_WT", .x) %>% sub("T22_APP", "T22-APP", .), ends_with("_LFC"))
+cat("Perseus rows by modification:\n"); print(table(pers_fc$Mod))
+cmp_tab <- pers_fc %>% dplyr::filter(Mod == "GlyGly (K)") %>%
+  dplyr::rename(Raw_site = Site) %>% inner_join(site_map, by = "Raw_site") %>%   # collapse duplicate rows
+  dplyr::filter(!is.na(Site)) %>% dplyr::distinct(Site, .keep_all = TRUE) %>% dplyr::select(-Raw_site) %>%
+  pivot_longer(starts_with("Male_"), names_to = "contrast", values_to = "Perseus_LFC") %>%
+  left_join(res %>% mutate(contrast = as.character(contrast)) %>% dplyr::select(Site, contrast, logFC, adj.P.Val, Label),
+            by = c("Site", "contrast")) %>% mutate(contrast = factor(contrast, cmp$name))
+# agreement per contrast on sites present in both analyses
+cmp_tab %>% dplyr::filter(is.finite(Perseus_LFC), !is.na(logFC)) %>% group_by(contrast) %>%
+  summarise(n_sites = n(), pearson_r = round(cor(Perseus_LFC, logFC), 3),
+            median_shift = round(median(logFC - Perseus_LFC), 3),          # from median normalization
+            same_sign_sig = round(mean(sign(Perseus_LFC) == sign(logFC) | adj.P.Val >= 0.05), 3),
+            # top 100 |Perseus LFC| sites that are significant here
+            top100_Perseus_sig_here = sum(adj.P.Val[rank(-abs(Perseus_LFC)) <= 100] < 0.05), .groups = "drop")
+# sites with a Perseus LFC but dropped here (too few valid values) - large Perseus LFCs often come from 1 value per group
+cmp_tab %>% dplyr::filter(is.finite(Perseus_LFC)) %>% group_by(contrast) %>%
+  summarise(Perseus_sites = n(), tested_here = sum(!is.na(logFC)),
+            Perseus_absLFC_gt1 = sum(abs(Perseus_LFC) > 1),
+            Perseus_absLFC_gt1_dropped_here = sum(abs(Perseus_LFC) > 1 & is.na(logFC)), .groups = "drop")
+```
+```{r, fig.width=11, fig.height=10}
+cmp_tab %>% dplyr::filter(is.finite(Perseus_LFC), !is.na(logFC)) %>%
+  ggplot(aes(Perseus_LFC, logFC, color = adj.P.Val < 0.05)) +
+  geom_abline(linetype = 2, color = "grey50") + geom_point(size = 0.5, alpha = 0.5) +
+  scale_color_manual(values = c(`FALSE` = "grey70", `TRUE` = "#D55E00"), name = "adj.P < 0.05 (limma)") +
+  facet_wrap(~ contrast, ncol = 3) +
+  labs(x = "Perseus log2FC (raw group means)", y = "limma log2FC (median-normalized)") + theme_bw()
+```
+
+# 6. Power and sample size
+Per-site residual SD (sigma) from the weighted fit (posterior, i.e. after empirical-Bayes shrinkage; refers to a
+sample of average quality). Power of a two-sided moderated t-test for a true log2FC delta, with
+SE = sigma * sqrt(k / n), n = mice per Age x Genotype cell, and k set by the contrast:
+per-age genotype vs WT k = 2; pooled vs WT across 3 ages k = 2/3; factorial main effect k = 1/3; interaction k = 4/3.
+P-value threshold: BH 5% when ~1% of the ~`r nrow(norm)` sites are truly changed -> p* = 0.05 x 0.01 = 5e-4.
+```{r, fig.width=11, fig.height=4.5}
+sig_site <- sqrt(fit$s2.post)
+round(quantile(sig_site, c(0.25, 0.5, 0.75, 0.9)), 2)          # typical between-mouse SD (log2)
+d0 <- median(fit$df.prior)
+p_star <- 0.05 * 0.01
+power_t <- function(delta, sigma, n, k) {
+  df <- d0 + 12 * (n - 1)                                        # 12 cells, n mice each
+  ncp <- delta / (sigma * sqrt(k / n)); tc <- qt(1 - p_star / 2, df)
+  pt(tc, df, ncp, lower.tail = FALSE) + pt(-tc, df, ncp)
+}
+designs <- c(`per-age vs WT` = 2, `pooled vs WT (3 ages)` = 2/3, `factorial main effect` = 1/3, `T22 x APP interaction` = 4/3)
+pw <- expand_grid(n = 2:10, delta = c(1, 2), sigma_q = c("median", "75th pct"), design = names(designs)) %>%
+  mutate(sigma = quantile(sig_site, ifelse(sigma_q == "median", 0.5, 0.75)),
+         power = power_t(delta, sigma, n, designs[design]),
+         design = factor(design, names(designs)))
+ggplot(pw, aes(n, power, color = design, linetype = sigma_q)) + geom_line() + geom_point(size = 0.8) +
+  geom_hline(yintercept = 0.8, linetype = 3) + facet_wrap(~ paste("true |log2FC| =", delta)) +
+  scale_x_continuous(breaks = 2:10) + labs(x = "mice per Age x Genotype group", y = "power",
+       linetype = "site SD", title = paste0("Power at p < ", p_star, " (~BH 5% with 1% true changes)")) + theme_bw()
+# smallest n per group reaching 80% power
+pw %>% dplyr::filter(power >= 0.8) %>% group_by(design, delta, sigma_q) %>% summarise(n_for_80pct = min(n), .groups = "drop") %>%
+  complete(design, delta, sigma_q) %>% arrange(delta, sigma_q, design)
+# fraction of sites with 80% power to detect a 2-fold change (|log2FC| = 1) at the current n = 3
+sapply(designs, function(k) round(mean(power_t(1, sig_site, 3, k) >= 0.8), 2))
+```
+
+# 7. Do sites on the same protein change together?
+If several sites on one protein shift the same way, a change in protein abundance is the simpler explanation than
+site-specific ubiquitination (to be tested with the total proteome). Uses the pooled vs WT contrasts (Section 4c).
+(1) Share of site log2FC variance explained by protein identity (proteins with >= 3 sites), vs a permutation null.
+(2) Per-protein summary: mean log2FC, fraction of sites agreeing in sign, Stouffer z = sum(t) / sqrt(k).
+```{r}
+pooled <- c("T22_vs_WT_pooled", "APP_vs_WT_pooled", "T22-APP_vs_WT_pooled")
+multi <- site_info %>% dplyr::filter(Site %in% rownames(norm), Gene != "hsMAPT") %>%   # transgene excluded
+  dplyr::count(Gene) %>% dplyr::filter(n >= 3)
+coh_in <- resF %>% dplyr::filter(test %in% pooled, Gene %in% multi$Gene)
+cat(nrow(multi), "proteins with >= 3 quantified sites (", n_distinct(coh_in$Site), "sites)\n")
+r2_protein <- function(y, g) summary(lm(y ~ g))$r.squared
+set.seed(1)
+coh_in %>% group_by(test) %>%
+  summarise(R2_protein = r2_protein(logFC, Gene),
+            null = list(replicate(1000, r2_protein(logFC, sample(Gene)))), .groups = "drop") %>%
+  mutate(R2_null_median = sapply(null, median), R2_null_95 = sapply(null, quantile, 0.95),
+         perm_p = mapply(function(o, n) (1 + sum(n >= o)) / (1 + length(n)), R2_protein, null)) %>%
+  dplyr::select(-null)
+prot <- coh_in %>% group_by(test, Gene) %>%
+  summarise(n_sites = n(), mean_log2FC = mean(logFC), frac_same_sign = mean(sign(logFC) == sign(mean(logFC))),
+            stouffer_z = sum(stat) / sqrt(n()), n_sig_sites = sum(adj.P.Val < 0.05), .groups = "drop") %>%
+  mutate(test = factor(test, pooled))
+# coherent shifts: all sites in the same direction and |z| > 3 (z ignores within-protein correlation, so a screen)
+prot %>% dplyr::filter(frac_same_sign == 1, abs(stouffer_z) > 3) %>% arrange(test, -abs(stouffer_z)) %>% print(n = Inf)
+write.table(prot, paste0(out_dir, "AD_MassSpec_Male_KGG_protein_coherence.txt"), sep = "\t", row.names = FALSE, quote = FALSE)
+```
+```{r, fig.width=11, fig.height=6}
+top_prot <- prot %>% dplyr::filter(frac_same_sign == 1) %>% group_by(test) %>%
+  slice_max(abs(stouffer_z), n = 8) %>% pull(Gene) %>% unique()
+coh_in %>% dplyr::filter(Gene %in% top_prot) %>% mutate(test = factor(test, pooled)) %>%
+  ggplot(aes(logFC, reorder(Gene, logFC), color = adj.P.Val < 0.05)) +
+  geom_vline(xintercept = 0, color = "grey60") + geom_point(alpha = 0.8) +
+  stat_summary(fun = mean, geom = "point", shape = 124, size = 5, color = "black") +
+  facet_wrap(~ test) + scale_color_manual(values = c(`FALSE` = "grey55", `TRUE` = "#D55E00"), name = "site adj.P < 0.05") +
+  labs(x = "site log2FC (| = protein mean)", y = NULL, title = "Proteins whose sites shift together") + theme_bw(base_size = 9)
+```

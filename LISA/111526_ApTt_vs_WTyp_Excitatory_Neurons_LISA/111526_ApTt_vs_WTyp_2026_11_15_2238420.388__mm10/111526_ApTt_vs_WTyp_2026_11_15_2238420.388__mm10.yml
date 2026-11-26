@@ -1,0 +1,23 @@
+background: dynamic_auto_tad
+bigwigs: null
+clean: true
+cluster: false
+covariates: false
+epigenome:
+- DNase
+- H3K27ac
+fastqs: null
+gene_sets: !!python/tuple
+- /project/Cistrome/LISA/lisa_web/upload/111526_ApTt_vs_WTyp_2026_11_15_2238420.388__mm10_gs1.txt
+- /project/Cistrome/LISA/lisa_web/upload/111526_ApTt_vs_WTyp_2026_11_15_2238420.388__mm10_gs2.txt
+method: all
+model: true
+new_count_h5: null
+new_rp_h5: null
+only_newhdf5: false
+prefix: 111526_ApTt_vs_WTyp_2026_11_15_2238420.388__mm10
+random: true
+sample_number: 10
+species: mm10
+stat_background_num: 300
+web: true

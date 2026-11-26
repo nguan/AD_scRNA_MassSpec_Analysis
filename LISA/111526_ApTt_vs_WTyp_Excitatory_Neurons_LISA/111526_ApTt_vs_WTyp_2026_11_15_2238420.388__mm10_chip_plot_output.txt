@@ -1,0 +1,131 @@
++ source /project/dev/qqin/miniconda3/bin/activate base
+++ _CONDA_ROOT=/project/dev/qqin/miniconda3
+++ . /project/dev/qqin/miniconda3/etc/profile.d/conda.sh
++++ export CONDA_EXE=/project/dev/qqin/miniconda3/bin/conda
++++ CONDA_EXE=/project/dev/qqin/miniconda3/bin/conda
++++ export _CE_M=
++++ _CE_M=
++++ export _CE_CONDA=
++++ _CE_CONDA=
++++ export CONDA_PYTHON_EXE=/project/dev/qqin/miniconda3/bin/python
++++ CONDA_PYTHON_EXE=/project/dev/qqin/miniconda3/bin/python
++++ '[' -z '' ']'
++++ export CONDA_SHLVL=0
++++ CONDA_SHLVL=0
++++ '[' -n x ']'
++++ '[' -n '' ']'
++++++ dirname /project/dev/qqin/miniconda3/bin/conda
+++++ dirname /project/dev/qqin/miniconda3/bin
++++ PATH=/project/dev/qqin/miniconda3/condabin:/project/Cistrome/LISA/lisa_web_orchid/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
++++ export PATH
++++ '[' -z '' ']'
++++ PS1=
+++ conda activate base
+++ '[' 2 -lt 1 ']'
+++ local cmd=activate
+++ shift
+++ case "$cmd" in
+++ __conda_activate activate base
+++ '[' -n '' ']'
+++ local cmd=activate
+++ shift
+++ local ask_conda
+++ OLDPATH=/project/dev/qqin/miniconda3/condabin:/project/Cistrome/LISA/lisa_web_orchid/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+++ __add_sys_prefix_to_path
+++ '[' -n '' ']'
++++ dirname /project/dev/qqin/miniconda3/bin/conda
+++ SYSP=/project/dev/qqin/miniconda3/bin
++++ dirname /project/dev/qqin/miniconda3/bin
+++ SYSP=/project/dev/qqin/miniconda3
+++ '[' -n '' ']'
+++ PATH=/project/dev/qqin/miniconda3/bin:/project/dev/qqin/miniconda3/condabin:/project/Cistrome/LISA/lisa_web_orchid/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+++ export PATH
++++ PS1=
++++ /project/dev/qqin/miniconda3/bin/conda shell.posix activate base
+++ ask_conda='PS1='\''(base) '\''
+export PATH='\''/project/dev/qqin/miniconda3/bin:/project/dev/qqin/miniconda3/condabin:/project/Cistrome/LISA/lisa_web_orchid/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'\''
+export CONDA_PREFIX='\''/project/dev/qqin/miniconda3'\''
+export CONDA_SHLVL='\''1'\''
+export CONDA_DEFAULT_ENV='\''base'\''
+export CONDA_PROMPT_MODIFIER='\''(base) '\''
+export CONDA_EXE='\''/project/dev/qqin/miniconda3/bin/conda'\''
+export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+export CONDA_PYTHON_EXE='\''/project/dev/qqin/miniconda3/bin/python'\'''
+++ PATH=/project/dev/qqin/miniconda3/condabin:/project/Cistrome/LISA/lisa_web_orchid/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+++ eval 'PS1='\''(base) '\''
+export PATH='\''/project/dev/qqin/miniconda3/bin:/project/dev/qqin/miniconda3/condabin:/project/Cistrome/LISA/lisa_web_orchid/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'\''
+export CONDA_PREFIX='\''/project/dev/qqin/miniconda3'\''
+export CONDA_SHLVL='\''1'\''
+export CONDA_DEFAULT_ENV='\''base'\''
+export CONDA_PROMPT_MODIFIER='\''(base) '\''
+export CONDA_EXE='\''/project/dev/qqin/miniconda3/bin/conda'\''
+export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+export CONDA_PYTHON_EXE='\''/project/dev/qqin/miniconda3/bin/python'\'''
++++ PS1='(base) '
++++ export PATH=/project/dev/qqin/miniconda3/bin:/project/dev/qqin/miniconda3/condabin:/project/Cistrome/LISA/lisa_web_orchid/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
++++ PATH=/project/dev/qqin/miniconda3/bin:/project/dev/qqin/miniconda3/condabin:/project/Cistrome/LISA/lisa_web_orchid/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
++++ export CONDA_PREFIX=/project/dev/qqin/miniconda3
++++ CONDA_PREFIX=/project/dev/qqin/miniconda3
++++ export CONDA_SHLVL=1
++++ CONDA_SHLVL=1
++++ export CONDA_DEFAULT_ENV=base
++++ CONDA_DEFAULT_ENV=base
++++ export 'CONDA_PROMPT_MODIFIER=(base) '
++++ CONDA_PROMPT_MODIFIER='(base) '
++++ export CONDA_EXE=/project/dev/qqin/miniconda3/bin/conda
++++ CONDA_EXE=/project/dev/qqin/miniconda3/bin/conda
++++ export _CE_M=
++++ _CE_M=
++++ export _CE_CONDA=
++++ _CE_CONDA=
++++ export CONDA_PYTHON_EXE=/project/dev/qqin/miniconda3/bin/python
++++ CONDA_PYTHON_EXE=/project/dev/qqin/miniconda3/bin/python
+++ __conda_hashr
+++ '[' -n '' ']'
+++ '[' -n '' ']'
+++ hash -r
++ /project/dev/qqin/miniconda3/bin/python /project/Cistrome/LISA/lisa_web/plotly_scatter.py /project/Cistrome/LISA/lisa_web/upload/111526_ApTt_vs_WTyp_2026_11_15_2238420.388__mm10_gs1.txt_chipseq_cauchy_combine_raw.csv /project/Cistrome/LISA/lisa_web/upload/111526_ApTt_vs_WTyp_2026_11_15_2238420.388__mm10_gs2.txt_chipseq_cauchy_combine_raw.csv /project/Cistrome/LISA/lisa_web/upload/111526_ApTt_vs_WTyp_2026_11_15_2238420.388__mm10_chip Combined_LISA_Model_ChIP-seq ApTt_Upregulated ApTt_Downregulated
+                       pval  ...                                       name
+2161|EZH2      2.550793e-12  ...   EZH2,LF2,Embryonic Stem Cell,Embryo,2161
+41898|EZH2     2.482325e-11  ...  EZH2,E14,Embryonic Stem Cell,Embryo,41898
+37946|NEUROD2  1.581067e-10  ...               NEUROD2,P19,nan,Embryo,37946
+55426|NEUROD2  1.115280e-09  ...   NEUROD2,nan,Embryonic Cortex,Brain,55426
+55425|NEUROD2  3.370252e-09  ...   NEUROD2,nan,Embryonic Cortex,Brain,55425
+
+[5 rows x 10 columns]
+                      pval  ...                                        name
+56642|RNF2    1.945127e-11  ...  RNF2,E14Tg2A,Embryonic Stem Cell,nan,56642
+48944|SUZ12   1.135444e-09  ...  SUZ12,E14,Embryonic Stem Cell,Embryo,48944
+49570|FOS     1.618758e-09  ...        FOS,nan,Cortical Neuron,Neuric,49570
+52893|CREBBP  1.774144e-09  ...        CREBBP,nan,Cortical Neuron,nan,52893
+49561|FOS     1.803536e-09  ...        FOS,nan,Cortical Neuron,Neuric,49561
+
+[5 rows x 10 columns]
+                       pval  ...                                       name
+2161|EZH2      2.550793e-12  ...   EZH2,LF2,Embryonic Stem Cell,Embryo,2161
+41898|EZH2     2.482325e-11  ...  EZH2,E14,Embryonic Stem Cell,Embryo,41898
+37946|NEUROD2  1.581067e-10  ...               NEUROD2,P19,nan,Embryo,37946
+55426|NEUROD2  1.115280e-09  ...   NEUROD2,nan,Embryonic Cortex,Brain,55426
+55425|NEUROD2  3.370252e-09  ...   NEUROD2,nan,Embryonic Cortex,Brain,55425
+
+[5 rows x 10 columns]
+                       pval  ...                                       name
+2161|EZH2      2.550793e-12  ...   EZH2,LF2,Embryonic Stem Cell,Embryo,2161
+41898|EZH2     2.482325e-11  ...  EZH2,E14,Embryonic Stem Cell,Embryo,41898
+37946|NEUROD2  1.581067e-10  ...               NEUROD2,P19,nan,Embryo,37946
+55426|NEUROD2  1.115280e-09  ...   NEUROD2,nan,Embryonic Cortex,Brain,55426
+55425|NEUROD2  3.370252e-09  ...   NEUROD2,nan,Embryonic Cortex,Brain,55425
+
+[5 rows x 10 columns]
+             pval_x  ...                                     name_y
+1008|EZH2  0.000062  ...  EZH2,V6.5,Embryonic Stem Cell,Embryo,1008
+100|SPI1   0.736517  ...       SPI1,38B9,Pre-B Lymphocyte,Blood,100
+101|CEBPA  0.865308  ...      CEBPA,3T3-L1,Preadipocyte,Adipose,101
+102|CEBPA  0.934051  ...      CEBPA,3T3-L1,Preadipocyte,Adipose,102
+103|CEBPA  0.750115  ...      CEBPA,3T3-L1,Preadipocyte,Adipose,103
+
+[5 rows x 20 columns]
+12.752657278655784
+11.782157145110205

@@ -1,0 +1,537 @@
+,pval,species,factor,factor_type,cell_line,cell_type,tissue,qc,TF
+2161|EZH2,1.9724006164183127e-09,Mus musculus,EZH2,cr,LF2,Embryonic Stem Cell,Embryo,1,EZH2
+48941|SUZ12,2.1282523591342247e-07,Mus musculus,SUZ12,cr,E14,Embryonic Stem Cell,Embryo,1,SUZ12
+34018|RNF2,4.068581979934273e-06,Mus musculus,RNF2,predicted transcription factor,,Embryonic Stem Cell,Embryo,1,RNF2
+4405|MTF2,8.681072255285014e-06,Mus musculus,MTF2,cr,,Embryonic Stem Cell,Embryo,1,MTF2
+2165|JARID2,1.8413528959334235e-05,Mus musculus,JARID2,cr,LF2,Embryonic Stem Cell,Embryo,1,JARID2
+9033|TET1,6.687649788640039e-05,Mus musculus,TET1,cr,P19.6,,Embryo,1,TET1
+38475|CBX7,0.00020702381424266,Mus musculus,CBX7,cr,E14,Embryonic Stem Cell,Embryo,1,CBX7
+55306|Input,0.0010566932000469396,Mus musculus,Input,other,,,Small Intestine,1,Input
+53132|ZFP57,0.0012149314206559572,Mus musculus,ZFP57,tf,,Embryonic Stem Cell,,1,ZFP57
+8831|PHF19,0.002524038658248681,Mus musculus,PHF19,cr,E14,Embryonic Stem Cell,Embryo,1,PHF19
+54112|SOX9,0.002551490992201088,Mus musculus,SOX9,tf,,Epithelium,Tail,0,SOX9
+59428|HEY1,0.005326854099276997,Mus musculus,HEY1,tf,,Embryonic Stem Cell,Embryo,1,HEY1
+5806|E2F3,0.005326854099276997,Mus musculus,E2F3,tf,,Fibroblast,Embryo,1,E2F3
+47785|GRHL3,0.00856219309947192,Mus musculus,GRHL3,predicted transcription factor,,Epidermal cell,,1,GRHL3
+55426|NEUROD2,0.008753492946965749,Mus musculus,NEUROD2,tf,,Embryonic Cortex,Brain,1,NEUROD2
+8344|MEIS1,0.010552797118925008,Mus musculus,MEIS1,tf,,Myeloid Cell,Bone Marrow,1,MEIS1
+34820|KDM2B,0.011602873798085122,Mus musculus,KDM2B,cr,V6.5,Embryonic Stem Cell,Embryo,1,KDM2B
+33816|JUN,0.01270429107794056,Mus musculus,JUN,tf,,T Lymphocyte,Blood,1,JUN
+44672|FOXP3,0.013812771460362937,Mus musculus,FOXP3,tf,,T Lymphocyte,Blood,1,FOXP3
+33804|FOXA1,0.014312794810393556,Mus musculus,FOXA1,tf,,,Lung,1,FOXA1
+32994|TAF7L,0.01572305102087099,Mus musculus,TAF7L,predicted transcription factor,10T1/2,Fibroblast,Embryo,1,TAF7L
+48514|OTX2,0.016140548801737858,Mus musculus,OTX2,tf,,Embryonic Stem Cell,Embryo,1,OTX2
+37789|PER2,0.016760351032714563,Mus musculus,PER2,predicted transcription factor,,Epithelium,Liver,0,PER2
+51091|GATA6,0.016857489640137554,Mus musculus,GATA6,tf,,,Pancreas,0,GATA6
+57992|HDAC1,0.01740040073332353,Mus musculus,HDAC1,cr,,Embryonic Stem Cell,,1,HDAC1
+55790|CTCFL,0.01901140574987636,Mus musculus,CTCFL,predicted transcription factor,,Spermatid,,1,CTCFL
+52523|TFAP2C,0.0196682186297482,Mus musculus,TFAP2C,predicted transcription factor,,,Mammary Gland,1,TFAP2C
+38212|ARNTL,0.020458754407543103,Mus musculus,ARNTL,predicted transcription factor,,Epithelium,Liver,0,ARNTL
+50165|CHRM2,0.02193743180805412,Mus musculus,CHRM2,predicted chromatin regulator,,,Limb Bud,0,CHRM2
+34320|REST,0.02389537180710783,Mus musculus,REST,tf,,Neural Progenitor Cell,,1,REST
+48849|GPS2,0.024423847717048967,Mus musculus,GPS2,not sure,3T3-L1,Preadipocyte,Adipose,0,GPS2
+4491|POU5F1,0.024826613589339682,Mus musculus,POU5F1,tf,,Embryonic Stem Cell,Embryo,1,POU5F1
+44221|SMARCC2,0.026422513214130874,Mus musculus,SMARCC2,cr,,Epithelium,Face,1,SMARCC2
+44527|RELA,0.027435263343906814,Mus musculus,RELA,tf,,,Bone Marrow,1,RELA
+36974|CHD4,0.029246644087853494,Mus musculus,CHD4,cr,,Embryonic Fibroblast,,1,CHD4
+37797|NPAS2,0.029324224326354786,Mus musculus,NPAS2,tf,,Epithelium,Liver,1,NPAS2
+54599|STAT3,0.02995103855398921,Mus musculus,STAT3,tf,,Dendritic Cell,Spleen,1,STAT3
+43112|PRDM5,0.030268588756877574,Mus musculus,PRDM5,tf,,Embryonic Fibroblast,,1,PRDM5
+38179|TBX21,0.031074687884828006,Mus musculus,TBX21,tf,,Th1,,1,TBX21
+44862|SMARCA4,0.0314020628080895,Mus musculus,SMARCA4,cr,,Epithelium,Neural Tube,1,SMARCA4
+52905|MEF2C,0.031566816575084165,Mus musculus,MEF2C,predicted transcription factor,,Cortical Neuron,,1,MEF2C
+51121|DNMT3A,0.032232991495650065,Mus musculus,DNMT3A,cr,TKO,,Blood,1,DNMT3A
+451|SMAD2,0.03308198460829149,Mus musculus,SMAD2,predicted transcription factor,E14,Embryonic Stem Cell,Embryo,1,SMAD2
+58556|CLOCK,0.03334024624563645,Mus musculus,CLOCK,tf,BetaTC6,,,1,CLOCK
+3229|ELL2,0.03465657409892845,Mus musculus,ELL2,predicted chromatin regulator,,Embryonic Stem Cell,Embryo,1,ELL2
+41943|KDM6B,0.03510472270228067,Mus musculus,KDM6B,cr,,Embryonic Stem Cell,Embryo,1,KDM6B
+9093|STAT5B,0.035923368689729604,Mus musculus,STAT5B,tf,,T Lymphocyte,Spleen,0,STAT5B
+161|PPARA,0.03601528697926485,Mus musculus,PPARA,tf,3T3-L1,Preadipocyte,Adipose,1,PPARA
+53745|CTCF,0.03666412186532818,Mus musculus,CTCF,tf,,Neural Stem Cell,,1,CTCF
+33698|STAT5A,0.03666412186532818,Mus musculus,STAT5A,tf,,Epithelium,Mammary Gland,1,STAT5A
+8628|GATA1,0.03818311424162773,Mus musculus,GATA1,tf,,Erythroid Progenitor Cell,Blood,1,GATA1
+52040|EZH1,0.03818311424162773,Mus musculus,EZH1,cr,,,Mammary Gland,1,EZH1
+33640|RAD51,0.04035512933320988,Mus musculus,RAD51,predicted chromatin regulator,,B Lymphocyte,,1,RAD51
+4553|SPI1,0.040658938707086895,Mus musculus,SPI1,predicted transcription factor,,Proerythroblast,Blood,0,SPI1
+51891|MED1,0.04086250762521849,Mus musculus,MED1,predicted transcription factor,,,Adipose,1,MED1
+33940|EHF,0.041272125953021065,Mus musculus,EHF,tf,,,Corneal Epithelium,0,EHF
+41962|RUNX3,0.04137504893850144,Mus musculus,RUNX3,tf,,Natural Killer Cell,Spleen,1,RUNX3
+52984|PPARG,0.0417888229007319,Mus musculus,PPARG,tf,,Adipocyte,,1,PPARG
+34603|USF1,0.04337041023853471,Mus musculus,USF1,tf,,,Liver,0,USF1
+52798|FGFR1,0.04412484667194425,Mus musculus,FGFR1,not sure,,Embryonic Stem Cell,Embryo,0,FGFR1
+44169|SPNS1,0.04544275277430728,Mus musculus,SPNS1,tf,NIH-3T3,Fibroblast,Embryo,1,SPNS1
+8343|SOX3,0.04633881190207721,Mus musculus,SOX3,predicted transcription factor,C2C12,Myoblast,Muscle,1,SOX3
+43714|BATF,0.04633881190207721,Mus musculus,BATF,predicted transcription factor,,T Lymphocyte,,1,BATF
+503|GATA2,0.046565029056186334,Mus musculus,GATA2,tf,G1E,Erythroid Cell,Blood,1,GATA2
+51887|PRDM16,0.04713445051298529,Mus musculus,PRDM16,tf,,,Adipose,1,PRDM16
+5809|HELLS,0.04770944066767113,Mus musculus,HELLS,predicted chromatin regulator,,Fibroblast,Embryo,1,HELLS
+49290|RAD21,0.04805712222199833,Mus musculus,RAD21,not sure,,,Small Intestine,1,RAD21
+50226|ZBTB17,0.049826051779956616,Mus musculus,ZBTB17,tf,70Z/3,Lymphoblast,,0,ZBTB17
+54425|CEBPA,0.05030643500310387,Mus musculus,CEBPA,tf,,B Lymphocyte,,0,CEBPA
+9639|BCL6,0.0504271057350212,Mus musculus,BCL6,predicted transcription factor,,Macrophage,Bone Marrow,1,BCL6
+51071|STAT1,0.0504271057350212,Mus musculus,STAT1,tf,,Macrophage,Bone Marrow,1,STAT1
+39865|IRF4,0.05091209666443988,Mus musculus,IRF4,predicted transcription factor,,Th2,Spleen,1,IRF4
+8938|PAX5,0.051155980798499125,Mus musculus,PAX5,tf,,B Lymphocyte,Lymph Node,0,PAX5
+8848|CBFB,0.05127827099923938,Mus musculus,CBFB,predicted transcription factor,,Thymocyte,Thymus,1,CBFB
+55619|SOX2,0.05176975912945653,Mus musculus,SOX2,tf,,Neural Stem Cell,,1,SOX2
+33616|RPA,0.05214082663626204,Mus musculus,RPA,other,,B Lymphocyte,,1,RPA
+35593|CLK1,0.05415566072037696,Mus musculus,CLK1,not sure,,,Liver,1,CLK1
+39311|NCAPD3,0.05466887627843468,Mus musculus,NCAPD3,predicted chromatin regulator,V6.5,Embryonic Stem Cell,Embryo,1,NCAPD3
+33902|FOXA2,0.05505630553739983,Mus musculus,FOXA2,tf,,,Embryo,1,FOXA2
+4626|TCF7L1,0.05518592961747857,Mus musculus,TCF7L1,tf,,Lymphocyte,Spleen,0,TCF7L1
+58984|SETDB1,0.05570683815863178,Mus musculus,SETDB1,cr,3T3-L1,Preadipocyte,Adipose,1,SETDB1
+5464|KDM5B,0.0567602903420844,Mus musculus,KDM5B,cr,E14,Embryonic Stem Cell,Embryo,1,KDM5B
+37872|CRY1,0.057426625734493565,Mus musculus,CRY1,not sure,,Epithelium,Liver,0,CRY1
+41938|HIRA,0.05769487685871559,Mus musculus,HIRA,predicted transcription factor,,Embryonic Stem Cell,Embryo,1,HIRA
+37858|PER1,0.05864152168246864,Mus musculus,PER1,predicted transcription factor,,Epithelium,Liver,0,PER1
+55793|DAXX,0.05918791094201819,Mus musculus,DAXX,not sure,J1,Embryonic Stem Cell,Embryo,1,DAXX
+53798|BATF3,0.06043188130942615,Mus musculus,BATF3,tf,,Dendritic Cell,,1,BATF3
+324|SIN3A,0.060571353845380975,Mus musculus,SIN3A,tf,C2C12,Myoblast,Muscle,0,SIN3A
+52909|NCOR1,0.061554723856348074,Mus musculus,NCOR1,cr,,Cortical Neuron,,1,NCOR1
+8876|H2AZ,0.06197996602463233,Mus musculus,H2AZ,predicted chromatin regulator,E14,Embryonic Stem Cell,Embryo,1,H2AZ
+46429|TAL1,0.06226473203072733,Mus musculus,TAL1,tf,G1E,Erythroid Cell,Blood,0,TAL1
+54218|EBF1,0.06326945484162197,Mus musculus,EBF1,tf,,Pre-B Lymphocyte,,1,EBF1
+9289|DMC1,0.06399480943699858,Mus musculus,DMC1,not sure,,,Testis,0,DMC1
+36761|ESR1,0.06443311599805586,Mus musculus,ESR1,tf,7438,Epithelium,Mammary Gland,1,ESR1
+9251|MYOD1,0.06443311599805586,Mus musculus,MYOD1,tf,,Fibroblast,Embryo,1,MYOD1
+41714|H3S28ph,0.06457973537598669,Mus musculus,H3S28ph,other,,B Lymphocyte,,1,H3S28ph
+48852|KDM4A,0.06576203705388893,Mus musculus,KDM4A,cr,3T3-L1,Preadipocyte,Adipose,1,KDM4A
+35370|GATA4,0.06591099696022346,Mus musculus,GATA4,tf,,Embryonic Stem Cell,Embryo,1,GATA4
+48770|TP53,0.06591099696022346,Mus musculus,TP53,predicted transcription factor,MEFs,Embryonic Fibroblast,,1,TP53
+48579|HSF1,0.06665972178306606,Mus musculus,HSF1,tf,,Spermatocyte,Testis,0,HSF1
+5990|TRIM28,0.06726342732296406,Mus musculus,TRIM28,cr,E14,Embryonic Stem Cell,Embryo,1,TRIM28
+48535|MYC,0.06787135112152927,Mus musculus,MYC,tf,,,Pancreas,1,MYC
+57911|NR3C1,0.06802399307655257,Mus musculus,NR3C1,tf,,Macrophage,Bone Marrow,1,NR3C1
+38982|MYOG,0.07018891029311332,Mus musculus,MYOG,tf,C2C12,Myoblast,Muscle,0,MYOG
+32916|BRCA1,0.07034555225142908,Mus musculus,BRCA1,predicted chromatin regulator,,B Lymphocyte,Spleen,1,BRCA1
+36965|MBD3,0.07050246287506046,Mus musculus,MBD3,cr,,Embryonic Fibroblast,,1,MBD3
+41597|HNF4A,0.07176744952642006,Mus musculus,HNF4A,tf,,Epithelium,Kidney,1,HNF4A
+56415|ZMIZ1,0.07192678926681674,Mus musculus,ZMIZ1,not sure,8946,T Lymphocyte,,1,ZMIZ1
+24|CREBBP,0.07304977286535695,Mus musculus,CREBBP,cr,,Cortical Neuron,Neuric,0,CREBBP
+52797|NR4A1,0.07353513929485407,Mus musculus,NR4A1,tf,,Embryonic Stem Cell,Embryo,0,NR4A1
+58971|MBD1,0.07402296783864999,Mus musculus,MBD1,cr,3T3-L1,Preadipocyte,Adipose,1,MBD1
+37915|ETS2,0.07451326501552252,Mus musculus,ETS2,tf,,Dendritic Cell,Bone Marrow,1,ETS2
+35722|ELF5,0.07484150446973242,Mus musculus,ELF5,tf,TSC,Trophoblast Stem Cell,Embryo,1,ELF5
+41635|POLR3G,0.07500603731696061,Mus musculus,POLR3G,tf,,Epithelium,Liver,1,POLR3G
+54301|H3F3B,0.07517084589646286,Mus musculus,H3F3B,other,R1,Embryonic Stem Cell,Embryo,0,H3F3B
+5372|SS18,0.07533593044695099,Mus musculus,SS18,not sure,C2C12,Myoblast,Muscle,1,SS18
+55536|RAG2,0.07533593044695099,Mus musculus,RAG2,cr,,B Lymphocyte,,1,RAG2
+35256|MBD4,0.07583284230622114,Mus musculus,MBD4,cr,,Embryonic Stem Cell,Embryo,0,MBD4
+41977|EHMT2,0.07599903312079097,Mus musculus,EHMT2,cr,,Embryonic Stem Cell,Embryo,1,EHMT2
+34090|HIST1H1D,0.07616550109465785,Mus musculus,HIST1H1D,cr,,Embryonic Stem Cell,Embryo,1,HIST1H1D
+49586|FOSB,0.076666570336274,Mus musculus,FOSB,tf,,Cortical Neuron,Neuric,1,FOSB
+41419|PSMB1,0.07683414930977092,Mus musculus,PSMB1,not sure,3T3-L1,Preadipocyte,Adipose,1,PSMB1
+39607|RELB,0.07835491341283395,Mus musculus,RELB,tf,,Dendritic Cell,Bone Marrow,1,RELB
+5785|H2AFX,0.07852528629549123,Mus musculus,H2AFX,predicted chromatin regulator,,Epithelium,Kidney,1,H2AFX
+36726|TOP2A,0.07852528629549123,Mus musculus,TOP2A,predicted chromatin regulator,,Embryonic Stem Cell,Embryo,1,TOP2A
+5131|ATRX,0.07886687430227685,Mus musculus,ATRX,cr,E14,Embryonic Stem Cell,Embryo,1,ATRX
+9053|KDM6A,0.0790380898881905,Mus musculus,KDM6A,cr,V6.5,Embryonic Stem Cell,Embryo,1,KDM6A
+34552|POU3F2,0.07938136537666013,Mus musculus,POU3F2,tf,,Neural Progenitor Cell,Embryo,1,POU3F2
+2983|AFF4,0.07955342573870477,Mus musculus,AFF4,tf,,Embryonic Stem Cell,Embryo,1,AFF4
+3279|GATA3,0.08024448998159023,Mus musculus,GATA3,tf,,T Lymphocyte,Blood,0,GATA3
+329|SIN3B,0.08111468865807514,Mus musculus,SIN3B,tf,C2C12,Myoblast,Muscle,0,SIN3B
+4497|PRDM14,0.08199198970733879,Mus musculus,PRDM14,tf,,Embryonic Stem Cell,Embryo,1,PRDM14
+52890|HDAC3,0.08252179115513664,Mus musculus,HDAC3,cr,,Macrophage,Bone,0,HDAC3
+9103|TEAD4,0.08287642117913553,Mus musculus,TEAD4,tf,TSC,Trophoblast Stem Cell,Embryo,0,TEAD4
+55304|PRDM1,0.0832321965206066,Mus musculus,PRDM1,tf,,,Small Intestine,1,PRDM1
+4539|SMAD3,0.0844864550429355,Mus musculus,SMAD3,tf,,Embryonic Stem Cell,Embryo,1,SMAD3
+58860|TET3,0.0844864550429355,Mus musculus,TET3,cr,J1,Embryonic Stem Cell,Embryo,1,TET3
+37890|E2F1,0.0844864550429355,Mus musculus,E2F1,tf,,Dendritic Cell,Bone Marrow,1,E2F1
+53728|SMCHD1,0.08539099872142925,Mus musculus,SMCHD1,predicted chromatin regulator,,Neural Stem Cell,,1,SMCHD1
+36910|ERF,0.08648600321040961,Mus musculus,ERF,tf,None,Embryonic Fibroblast,None,1,ERF
+57187|CTNNB1,0.08685332779051769,Mus musculus,CTNNB1,tf,,Haematopoietic Progenitor Cell,,0,CTNNB1
+44715|ETS1,0.08685332779051769,Mus musculus,ETS1,tf,,Thymocyte,,1,ETS1
+51962|ASCL1,0.0870374266161385,Mus musculus,ASCL1,tf,AtT-20,,,0,ASCL1
+34441|TET2,0.0870374266161385,Mus musculus,TET2,cr,,Embryonic Stem Cell,Embryo,0,TET2
+33846|RBPJ,0.08740649839604614,Mus musculus,RBPJ,tf,C2C12,Myoblast,Muscle,1,RBPJ
+44162|ELK1,0.08759147177198195,Mus musculus,ELK1,tf,NIH-3T3,Fibroblast,Embryo,1,ELK1
+35211|NCOA3,0.08759147177198195,Mus musculus,NCOA3,cr,E14,Embryonic Stem Cell,Embryo,1,NCOA3
+37575|ISL1,0.08777673708557743,Mus musculus,ISL1,tf,Ainv15,Neural Progenitor Cell,Embryo,1,ISL1
+57803|FOXD3,0.08796229454651261,Mus musculus,FOXD3,tf,,,Ectoderm,1,FOXD3
+35733|CDX2,0.08814814436400725,Mus musculus,CDX2,tf,,Epithelium,Small Intestine,1,CDX2
+52886|T,0.08870745004110242,Mus musculus,T,tf,,B Lymphocyte,Blood,1,T
+53384|TOP2B,0.08870745004110242,Mus musculus,TOP2B,predicted chromatin regulator,,Neuron,,1,TOP2B
+68|KLF1,0.09002276784557706,Mus musculus,KLF1,predicted transcription factor,,B Lymphocyte,Liver,0,KLF1
+44547|NUP98PHF23,0.0904012215059588,Mus musculus,NUP98PHF23,other,961C,,Blood,0,NUP98PHF23
+33372|LHX2,0.0907808553009994,Mus musculus,LHX2,tf,,,Mouse Back Skin,1,LHX2
+38069|CBX3,0.09097111525522872,Mus musculus,CBX3,cr,,Embryonic Stem Cell,Embryo,1,CBX3
+3249|FLI1,0.0913525222852848,Mus musculus,FLI1,tf,,Th2,Blood,0,FLI1
+43419|KMT2B,0.09231122408903764,Mus musculus,KMT2B,cr,E14,Embryonic Stem Cell,Embryo,1,KMT2B
+55621|POU3F3,0.09250385476913796,Mus musculus,POU3F3,tf,,Neural Stem Cell,,1,POU3F3
+44367|KMT2A,0.09327735181457676,Mus musculus,KMT2A,not sure,C2C12,Myoblast,Muscle,1,KMT2A
+3001|ATOH1,0.0934714706393936,Mus musculus,ATOH1,tf,,,Cerebellum,1,ATOH1
+56299|BRD3,0.09366588768070727,Mus musculus,BRD3,predicted chromatin regulator,5.3S,Haematopoietic Progenitor Cell,,1,BRD3
+50722|UBTF,0.09405561719099514,Mus musculus,UBTF,tf,NIH-3T3,Fibroblast,Embryo,1,UBTF
+42001|SMAD1,0.09405561719099514,Mus musculus,SMAD1,predicted transcription factor,,,,1,SMAD1
+49565|FOS,0.09405561719099514,Mus musculus,FOS,tf,,Cortical Neuron,Neuric,1,FOS
+43719|JUND,0.09444654189667824,Mus musculus,JUND,tf,,T Lymphocyte,,1,JUND
+52510|MEF2D,0.0946424529303138,Mus musculus,MEF2D,tf,,,Retina,1,MEF2D
+52256|ETV2,0.09483866334079394,Mus musculus,ETV2,tf,,Embryonic Stem Cell,Embryo,1,ETV2
+8980|MEN1,0.09523198305812952,Mus musculus,MEN1,tf,3.2N,Embryonic Stem Cell,Embryo,1,MEN1
+37887|HIF1A,0.09523198305812952,Mus musculus,HIF1A,predicted chromatin regulator,,Dendritic Cell,Bone Marrow,1,HIF1A
+52365|RARA,0.09602222341005473,Mus musculus,RARA,tf,,T Lymphocyte,Spleen,1,RARA
+51128|DNMT3B,0.09602222341005473,Mus musculus,DNMT3B,cr,,Embryonic Stem Cell,,1,DNMT3B
+51236|NLRC5,0.09681727506383536,Mus musculus,NLRC5,tf,,T Lymphocyte,,1,NLRC5
+44732|RUNX1,0.09681727506383536,Mus musculus,RUNX1,tf,,Thymocyte,,0,RUNX1
+32928|SMC5,0.09681727506383536,Mus musculus,SMC5,predicted chromatin regulator,,B Lymphocyte,Spleen,1,SMC5
+49567|JUNB,0.09721660887679863,Mus musculus,JUNB,tf,,Cortical Neuron,Neuric,1,JUNB
+41874|DNMT3L,0.09761714999563624,Mus musculus,DNMT3L,cr,E14,Embryonic Stem Cell,Embryo,1,DNMT3L
+52873|TRIM33,0.09801889989597844,Mus musculus,TRIM33,predicted chromatin regulator,LNCaP-abl ,Epithelium,Prostate,1,TRIM33
+52674|C17orf96,0.09801889989597844,Mus musculus,C17orf96,not sure,E14,Embryonic Stem Cell,Embryo,1,C17orf96
+48322|ATF3,0.09822022859798403,Mus musculus,ATF3,predicted transcription factor,,Macrophage,Bone Marrow,1,ATF3
+6023|NFYA,0.09822022859798403,Mus musculus,NFYA,tf,,Neural Progenitor Cell,Brain,1,NFYA
+44436|YY1,0.0984218600448043,Mus musculus,YY1,tf,,Epithelium,,1,YY1
+35257|MBD2,0.0984218600448043,Mus musculus,MBD2,cr,,Embryonic Stem Cell,Embryo,0,MBD2
+6010|MAPK8,0.09862379441845183,Mus musculus,MAPK8,not sure,,Embryonic Stem Cell,Embryo,1,MAPK8
+35260|MECP2,0.09882603190039196,Mus musculus,MECP2,cr,,Embryonic Stem Cell,Embryo,0,MECP2
+54432|CEBPB,0.09943456480238676,Mus musculus,CEBPB,tf,,B Lymphocyte,,1,CEBPB
+44663|RORC,0.09963801652115956,Mus musculus,RORC,tf,,Th17,,1,RORC
+57017|STAT5,0.09963801652115956,Mus musculus,STAT5,tf,,T Lymphocyte,,1,STAT5
+4412|NR1D1,0.1000458321589412,Mus musculus,NR1D1,tf,,Hepatocyte,Liver,1,NR1D1
+44154|MKL1,0.1000458321589412,Mus musculus,MKL1,tf,NIH-3T3,Fibroblast,Embryo,0,MKL1
+43871|Ubiquitin,0.1000458321589412,Mus musculus,Ubiquitin,other,3T3-L1,Preadipocyte,Adipose,1,Ubiquitin
+41201|AURKB,0.10065983878009538,Mus musculus,AURKB,not sure,,B Lymphocyte,Spleen,1,AURKB
+35677|KMT2C,0.10210320027103452,Mus musculus,KMT2C,cr,,Epithelium,Liver,0,KMT2C
+43897|5HMC,0.10210320027103452,Mus musculus,5HMC,other,E14,Embryonic Stem Cell,Embryo,1,5HMC
+54399|AR,0.10231061782065154,Mus musculus,AR,tf,,,Caput Epididymis,1,AR
+41427|ZNF322A,0.10231061782065154,Mus musculus,ZNF322A,tf,E14,Embryonic Stem Cell,Embryo,1,ZNF322A
+49162|CBX5,0.10251834164964092,Mus musculus,CBX5,cr,,Neural Progenitor Cell,,1,CBX5
+44677|ESRRB,0.10251834164964092,Mus musculus,ESRRB,tf,ZhBTc4,Embryonic Stem Cell,Embryo,1,ESRRB
+42611|EED,0.10293470882827194,Mus musculus,EED,cr,E36,Embryonic Stem Cell,,1,EED
+54378|BCL3,0.10356156094215346,Mus musculus,BCL3,tf,CGR8,Embryonic Stem Cell,Embryo,1,BCL3
+51241|RFX5,0.10377112601343937,Mus musculus,RFX5,tf,,T Lymphocyte,,1,RFX5
+35820|SUPT6H,0.10398099854735472,Mus musculus,SUPT6H,tf,C2C12,Myoblast,Muscle,1,SUPT6H
+51138|YAP1,0.10419117871059956,Mus musculus,YAP1,other,,,Heart,1,YAP1
+38064|BIRA,0.1044016666692854,Mus musculus,BIRA,not sure,,Embryonic Stem Cell,Embryo,1,BIRA
+9940|AHR,0.10503497897023972,Mus musculus,AHR,tf,,Dendritic Cell,Bone Marrow,0,AHR
+48644|ARID3A,0.10524669975997493,Mus musculus,ARID3A,tf,J1,Embryonic Stem Cell,Embryo,1,ARID3A
+43617|IKZF1,0.10588371448144418,Mus musculus,IKZF1,tf,,Pre-B Lymphocyte,,0,IKZF1
+41645|POLR3GL,0.10609667071251078,Mus musculus,POLR3GL,tf,Hepa 1-6,Epithelium,Liver,1,POLR3GL
+5957|RARG,0.10652351112587156,Mus musculus,RARG,tf,F9,,Embryo,1,RARG
+33118|KDM5A,0.10652351112587156,Mus musculus,KDM5A,cr,,Embryonic Stem Cell,Embryo,1,KDM5A
+37787|CRY2,0.10673739562783896,Mus musculus,CRY2,not sure,,Epithelium,Liver,0,CRY2
+39374|ERG,0.10673739562783896,Mus musculus,ERG,other,,Epithelium,Prostate,0,ERG
+57817|GFI1B,0.10695158987210228,Mus musculus,GFI1B,predicted transcription factor,MEL,Erythroid Progenitor Cell,Blood,1,GFI1B
+55329|NBN,0.10695158987210228,Mus musculus,NBN,tf,,B Lymphocyte,Spleen,1,NBN
+484|MYB,0.10716609401697946,Mus musculus,MYB,tf,ERMYB,Myeloid Progenitor Cell,Bone Marrow,0,MYB
+50453|BMI1,0.10716609401697946,Mus musculus,BMI1,cr,,,Brain,1,BMI1
+55448|KLF4,0.10759603263879476,Mus musculus,KLF4,tf,E14,Embryonic Stem Cell,Embryo,1,KLF4
+54238|BARX1,0.1080272127475973,Mus musculus,BARX1,tf,,Mesenchymal Cell,Stomach,1,BARX1
+50928|RB1,0.1080272127475973,Mus musculus,RB1,tf,,Embryonic Fibroblast,,1,RB1
+9157|NKX3-1,0.10824326874890328,Mus musculus,NKX3-1,tf,,Epithelium,Prostate,0,NKX3-1
+8346|HOXA9,0.10845963558786342,Mus musculus,HOXA9,tf,,Myeloid Cell,Bone Marrow,0,HOXA9
+55759|IRF8,0.10867631341849264,Mus musculus,IRF8,tf,,B Lymphocyte,,1,IRF8
+44404|POLR3D,0.10911060266771094,Mus musculus,POLR3D,tf,,Epithelium,Liver,1,POLR3D
+59433|HEY2,0.10932821439121908,Mus musculus,HEY2,tf,,Cardiomyocyte,,1,HEY2
+36217|CUX2,0.10998291977372172,Mus musculus,CUX2,tf,,Epithelium,Liver,1,CUX2
+53760|MYO1C,0.11020177880610356,Mus musculus,MYO1C,predicted chromatin regulator,,Embryonic Fibroblast,,1,MYO1C
+55533|RAG1,0.11020177880610356,Mus musculus,RAG1,cr,R1,Embryonic Stem Cell,Embryo,0,RAG1
+39585|REL,0.11020177880610356,Mus musculus,REL,tf,,Dendritic Cell,Bone Marrow,1,REL
+53866|HOPX,0.11020177880610356,Mus musculus,HOPX,tf,,,Embryonic Heart,1,HOPX
+43431|USP16,0.11020177880610356,Mus musculus,USP16,other,V6.5,Embryonic Stem Cell,Embryo,1,USP16
+5065|BRD4,0.11020177880610356,Mus musculus,BRD4,cr,,Macrophage,Bone Marrow,1,BRD4
+56596|SMARCA5,0.11020177880610356,Mus musculus,SMARCA5,cr,,Embryonic Fibroblast,,1,SMARCA5
+54693|KDM1A,0.11020177880610356,Mus musculus,KDM1A,cr,,Cortical Neuron,Neuric,1,KDM1A
+59039|DDX5,0.11020177880610356,Mus musculus,DDX5,predicted chromatin regulator,,Th17,,1,DDX5
+39068|SMC3,0.11020177880610356,Mus musculus,SMC3,predicted chromatin regulator,,Embryonic Fibroblast,Embryo,1,SMC3
+56595|BAZ1B,0.11020177880610356,Mus musculus,BAZ1B,predicted chromatin regulator,,Embryonic Fibroblast,,1,BAZ1B
+5094|BRD2,0.11020177880610356,Mus musculus,BRD2,predicted chromatin regulator,,Macrophage,Bone Marrow,1,BRD2
+57964|HMGA2,0.11020177880610356,Mus musculus,HMGA2,tf,,Embryonic Fibroblast,,1,HMGA2
+39601|EGR1,0.11020177880610356,Mus musculus,EGR1,tf,,Dendritic Cell,Bone Marrow,1,EGR1
+35314|TNNI2,0.11042095003979467,Mus musculus,TNNI2,other,,Osteoblast,,1,TNNI2
+56093|BAZ1A,0.11086022970396098,Mus musculus,BAZ1A,cr,,,Nucleus Accumben,1,BAZ1A
+59458|AFF3,0.11086022970396098,Mus musculus,AFF3,tf,,Embryonic Fibroblast,,1,AFF3
+49167|SUV39H2,0.11086022970396098,Mus musculus,SUV39H2,cr,,Neural Progenitor Cell,,1,SUV39H2
+34445|OGT,0.11108033842927696,Mus musculus,OGT,other,,Embryonic Stem Cell,Embryo,0,OGT
+44846|BCL11A,0.11108033842927696,Mus musculus,BCL11A,predicted transcription factor,MEL,Erythroid Progenitor Cell,Blood,1,BCL11A
+8336|SOX11,0.11130075994558047,Mus musculus,SOX11,tf,,Neural Progenitor Cell,Embryo,0,SOX11
+416|LBR,0.11174254193381394,Mus musculus,LBR,not sure,E14,Embryonic Stem Cell,Embryo,1,LBR
+5979|HOXC9,0.11196390269547307,Mus musculus,HOXC9,tf,Ainv15,Neural Progenitor Cell,Embryo,0,HOXC9
+4415|PAXIP1,0.11218557682757546,Mus musculus,PAXIP1,predicted transcription factor,,B Lymphocyte,Spleen,1,PAXIP1
+41363|PHF20,0.11218557682757546,Mus musculus,PHF20,cr,,Neural Progenitor Cell,,1,PHF20
+33044|SRSF1,0.11218557682757546,Mus musculus,SRSF1,other,,Embryonic Fibroblast,Embryo,0,SRSF1
+52818|SIRT6,0.11240756447337613,Mus musculus,SIRT6,cr,None,Embryonic Stem Cell,Embryo,1,SIRT6
+48981|WT1 ,0.11240756447337613,Mus musculus,WT1 ,tf,,Epithelium,Kidney,0,WT1 
+50586|IRF7,0.11262986577548414,Mus musculus,IRF7,tf,,Myeloid Cell,Bone Marrow,0,IRF7
+56273|AEBP2,0.11262986577548414,Mus musculus,AEBP2,tf,,,Thymus,0,AEBP2
+53433|HNRNPL,0.11262986577548414,Mus musculus,HNRNPL,predicted transcription factor,,Embryonic Stem Cell,,1,HNRNPL
+4411|NFIC,0.11262986577548414,Mus musculus,NFIC,tf,,Fibroblast,Embryo,1,NFIC
+58545|SMAD1/5,0.11262986577548414,Mus musculus,SMAD1/5,tf,E14,Embryonic Stem Cell,Embryo,1,SMAD1/5
+53644|STAT6,0.11262986577548414,Mus musculus,STAT6,tf,,T Lymphocyte,Spleen,0,STAT6
+52903|MED23,0.11262986577548414,Mus musculus,MED23,predicted transcription factor,,Cortical Neuron,,0,MED23
+8867|TAF1,0.11262986577548414,Mus musculus,TAF1,tf,E14,Embryonic Stem Cell,Embryo,1,TAF1
+41753|ASH1L,0.11262986577548414,Mus musculus,ASH1L,cr,,Embryonic Stem Cell,Embryo,1,ASH1L
+46|NPAS4,0.11262986577548414,Mus musculus,NPAS4,tf,,Cortical Neuron,Neuric,0,NPAS4
+48429|PTF1A,0.11262986577548414,Mus musculus,PTF1A,tf,,,Neural Tube,0,PTF1A
+47461|TWIST1,0.11262986577548414,Mus musculus,TWIST1,tf,,Neuron,,1,TWIST1
+5367|LUZP1,0.11262986577548414,Mus musculus,LUZP1,not sure,E14,Embryonic Stem Cell,Embryo,1,LUZP1
+9334|TBP,0.11262986577548414,Mus musculus,TBP,tf,V6.5,Embryonic Stem Cell,Embryo,0,TBP
+49164|SUV39H1,0.11262986577548414,Mus musculus,SUV39H1,cr,,Neural Progenitor Cell,,1,SUV39H1
+50744|HAND1,0.11262986577548414,Mus musculus,HAND1,not sure,,Mesodermal Cell,,0,HAND1
+50383|PWP1,0.11262986577548414,Mus musculus,PWP1,not sure,,Embryonic Stem Cell,,1,PWP1
+54559|TBX3,0.11262986577548414,Mus musculus,TBX3,tf,R1,Embryonic Stem Cell,Embryo,0,TBX3
+4534|SIRT1,0.11262986577548414,Mus musculus,SIRT1,cr,,,Cerebellum,1,SIRT1
+32804|SMC1A,0.11262986577548414,Mus musculus,SMC1A,predicted chromatin regulator,,Embryonic Cortex,Embryo,0,SMC1A
+44419|CHD1,0.11262986577548414,Mus musculus,CHD1,predicted chromatin regulator,None,Fibroblast,None,1,CHD1
+33119|ATF4,0.11262986577548414,Mus musculus,ATF4,tf,,Embryonic Fibroblast,Embryo,1,ATF4
+2645|NR1H2,0.11262986577548414,Mus musculus,NR1H2,tf,RAW264.7,Macrophage,Blood,1,NR1H2
+33103|ZNF335,0.11262986577548414,Mus musculus,ZNF335,tf,,,Telencephalon,0,ZNF335
+33121|DDIT3,0.11262986577548414,Mus musculus,DDIT3,tf,,Embryonic Fibroblast,Embryo,0,DDIT3
+32973|FOXO3,0.11262986577548414,Mus musculus,FOXO3,tf,,Macrophage,Bone Marrow,0,FOXO3
+52982|ARID1A,0.11262986577548414,Mus musculus,ARID1A,predicted transcription factor,,Adipocyte,,1,ARID1A
+33041|SRSF2,0.11262986577548414,Mus musculus,SRSF2,other,,Embryonic Fibroblast,Embryo,0,SRSF2
+56594|ACTB,0.11262986577548414,Mus musculus,ACTB,other,,Embryonic Fibroblast,,1,ACTB
+40138|MAF,0.11262986577548414,Mus musculus,MAF,tf,,Th0,,1,MAF
+53639|NLRP3,0.11262986577548414,Mus musculus,NLRP3,other,,T Lymphocyte,Spleen,1,NLRP3
+48962|H3Pan,0.11262986577548414,Mus musculus,H3Pan,other,,Spermatid,Testis,0,H3Pan
+9164|KDM4D,0.11262986577548414,Mus musculus,KDM4D,cr,,Dendritic Cell,,0,KDM4D
+37881|EGR2,0.11262986577548414,Mus musculus,EGR2,tf,,Dendritic Cell,Bone Marrow,0,EGR2
+53015|SCML2,0.11262986577548414,Mus musculus,SCML2,tf,,Spermatocyte,,1,SCML2
+47819|GLI3,0.11262986577548414,Mus musculus,GLI3,tf,,Epithelium,Limb Bud,0,GLI3
+8841|ELL,0.11262986577548414,Mus musculus,ELL,predicted chromatin regulator,,Embryonic Stem Cell,Embryo,1,ELL
+8860|STAG1,0.11262986577548414,Mus musculus,STAG1,not sure,,Fibroblast,Embryo,1,STAG1
+55168|CREB1,0.11262986577548414,Mus musculus,CREB1,tf,,Macrophage,Bone Marrow,0,CREB1
+41360|WDR5,0.11262986577548414,Mus musculus,WDR5,cr,,Neural Progenitor Cell,,1,WDR5
+49082|GM6871,0.11262986577548414,Mus musculus,GM6871,other,ES3,Embryonic Stem Cell,Embryo,0,GM6871
+32911|BRDU,0.11262986577548414,Mus musculus,BRDU,other,,B Lymphocyte,Spleen,0,BRDU
+35803|DICER1,0.11262986577548414,Mus musculus,DICER1,not sure,,Mesenchymal Stem Cell,,1,DICER1
+53005|KAT2B,0.11262986577548414,Mus musculus,KAT2B,predicted chromatin regulator,,Embryonic Stem Cell,,1,KAT2B
+43789|POU3F1,0.11262986577548414,Mus musculus,POU3F1,tf,,Embryonic Stem Cell,Embryo,1,POU3F1
+8976|ZFP42,0.11262986577548414,Mus musculus,ZFP42,tf,,Embryonic Stem Cell,Embryo,0,ZFP42
+44828|GSK3B,0.11285248087586053,Mus musculus,GSK3B,other,,Embryonic Fibroblast,,1,GSK3B
+54705|BRWD1,0.11352221037645925,Mus musculus,BRWD1,cr,,B Lymphocyte,,0,BRWD1
+51910|STAT2,0.11374608207650845,Mus musculus,STAT2,predicted transcription factor,,Macrophage,Bone Marrow,1,STAT2
+37891|MAFF,0.11374608207650845,Mus musculus,MAFF,tf,,Dendritic Cell,Bone Marrow,0,MAFF
+33695|FAIRE,0.11397026827485986,Mus musculus,FAIRE,other,,Epithelium,,0,FAIRE
+44364|ING1,0.11397026827485986,Mus musculus,ING1,predicted chromatin regulator,C2C12,Myoblast,Muscle,1,ING1
+44166|ELK4,0.11464471523685835,Mus musculus,ELK4,tf,NIH-3T3,Fibroblast,Embryo,1,ELK4
+36669|NR2F2,0.11487016080225156,Mus musculus,NR2F2,tf,,,Atria,1,NR2F2
+58629|DZIP3,0.11714197347259353,Mus musculus,DZIP3,not sure,,Embryonic Stem Cell,,1,DZIP3
+58145|SIX4,0.11875106614179715,Mus musculus,SIX4,tf,C2C12,Myoblast,Muscle,0,SIX4
+5581|SOX6,0.11898220504853695,Mus musculus,SOX6,tf,,Myoblast,Muscle,0,SOX6
+59294|CEBPG,0.1194454354968717,Mus musculus,CEBPG,tf,,Embryonic Fibroblast,Embryo,1,CEBPG
+51961|ZIC3,0.11990993693841,Mus musculus,ZIC3,tf,,Embryonic Stem Cell,,1,ZIC3
+5531|RXRA,0.12131107683013825,Mus musculus,RXRA,tf,F9,,Embryo,1,RXRA
+51958|NFATC2,0.12131107683013825,Mus musculus,NFATC2,tf,,T Lymphocyte,,0,NFATC2
+58100|SUMO1,0.12154571490650155,Mus musculus,SUMO1,other,,Dendritic Cell,Bone Marrow,1,SUMO1
+56493|EP400,0.12154571490650155,Mus musculus,EP400,cr,,Embryonic Stem Cell,Embryo,1,EP400
+52722|TCF7,0.12154571490650155,Mus musculus,TCF7,tf,,Thymocyte,,1,TCF7
+53084|NKX3-2,0.1243862716215116,Mus musculus,NKX3-2,tf,NIH-3T3,Fibroblast,Embryo,1,NKX3-2
+56417|NOTCH1,0.1243862716215116,Mus musculus,NOTCH1,both predicted transcription factor and chromatin regulator,8946,T Lymphocyte,,1,NOTCH1
+39315|TFE3,0.12848934969159406,Mus musculus,TFE3,tf,,Embryonic Stem Cell,Embryo,1,TFE3
+56986|TCF4,0.1302058604589159,Mus musculus,TCF4,tf,,Stem cell,Intestine,1,TCF4
+33753|SOX17,0.13193817317777184,Mus musculus,SOX17,tf,KH2,Embryonic Stem Cell,Embryo,1,SOX17
+173|RXRG,0.13293517236628855,Mus musculus,RXRG,tf,3T3-L1,Preadipocyte,Adipose,1,RXRG
+41410|KLF3,0.13393734630991078,Mus musculus,KLF3,tf,,Embryonic Fibroblast,,1,KLF3
+49734|MEF2A,0.13393734630991078,Mus musculus,MEF2A,tf,C2C12,Myoblast,Muscle,1,MEF2A
+3269|FOXO1,0.13570361754273866,Mus musculus,FOXO1,tf,,Lymphocyte,Spleen,1,FOXO1
+57297|TEC,0.13595723846320604,Mus musculus,TEC,other,,Epithelium,,1,TEC
+43682|KDM4C,0.13697496617501598,Mus musculus,KDM4C,cr,,Embryonic Stem Cell,Embryo,1,KDM4C
+32903|TMPRSS4,0.13697496617501598,Mus musculus,TMPRSS4,other,V6.5,Embryonic Stem Cell,Embryo,1,TMPRSS4
+53248|MED12,0.13774167012598632,Mus musculus,MED12,predicted transcription factor,,Embryonic Stem Cell,Embryo,1,MED12
+8608|POLR3A,0.13799788764353374,Mus musculus,POLR3A,tf,,Epithelium,Liver,1,POLR3A
+54453|SLC5A5,0.1413583017361475,Mus musculus,SLC5A5,predicted transcription factor,,Myoblast,Muscle,1,SLC5A5
+55334|AICDA,0.1437169735983556,Mus musculus,AICDA,cr,,B Lymphocyte,Spleen,1,AICDA
+52226|E4F1,0.14530409397239558,Mus musculus,E4F1,tf,,Embryonic Fibroblast,Embryo,1,E4F1
+43829|PARP1,0.14556975608703454,Mus musculus,PARP1,not sure,,,Nucleus Accumben,1,PARP1
+43424|ASCL2,0.14797540846815066,Mus musculus,ASCL2,tf,,T Lymphocyte,Blood,1,ASCL2
+48583|HSF2,0.14878317281667108,Mus musculus,HSF2,tf,,Spermatocyte,Testis,0,HSF2
+44214|NCOA1,0.14905308125214814,Mus musculus,NCOA1,cr,,Epithelium,Hindbrain,1,NCOA1
+5073|CDK9,0.14905308125214814,Mus musculus,CDK9,tf,,Macrophage,Bone Marrow,1,CDK9
+35557|SFMBT1,0.14905308125214814,Mus musculus,SFMBT1,other,,Spermatid,,1,SFMBT1
+51106|CHD8,0.14905308125214814,Mus musculus,CHD8,cr,,Cortex,Brain,1,CHD8
+58027|NEUROD1,0.14932331656569153,Mus musculus,NEUROD1,tf,R1,Embryonic Stem Cell,Embryo,1,NEUROD1
+3033|MLLT3,0.14959387878707892,Mus musculus,MLLT3,not sure,,Leukemic Blast Cell,Bone Marrow,1,MLLT3
+51326|ZIC1/2,0.1509515944943795,Mus musculus,ZIC1/2,other,,,Cerebellum,1,ZIC1/2
+52736|RAD23B,0.15424347817325434,Mus musculus,RAD23B,predicted transcription factor,,Embryonic Stem Cell,Embryo,1,RAD23B
+44277|SREBF1,0.15424347817325434,Mus musculus,SREBF1,tf,,Epithelium,Liver,1,SREBF1
+1533|TBX5,0.1545199288542191,Mus musculus,TBX5,tf,HL-1,Cardiomyocyte,Muscle,1,TBX5
+35710|EOMES,0.1547967068461666,Mus musculus,EOMES,tf,TSC,Trophoblast Stem Cell,Embryo,0,EOMES
+44168|ELK3,0.1556290048093481,Mus musculus,ELK3,tf,NIH-3T3,Fibroblast,Embryo,1,ELK3
+59362|CSTF3,0.15590709216230791,Mus musculus,CSTF3,other,S194,B Lymphocyte,,1,CSTF3
+44448|OVOL2,0.16353920357002638,Mus musculus,OVOL2,tf,,Epithelium,,1,OVOL2
+41833|NANOG,0.16411403840603986,Mus musculus,NANOG,tf,,Embryonic Stem Cell,Embryo,1,NANOG
+51|SRF,0.16729902368122584,Mus musculus,SRF,tf,,Cortical Neuron,Neuric,0,SRF
+421|NR5A2,0.1696402300890128,Mus musculus,NR5A2,tf,E14,Embryonic Stem Cell,Embryo,1,NR5A2
+34715|KDM2A,0.17111410455907228,Mus musculus,KDM2A,cr,V6.5,Embryonic Stem Cell,Embryo,1,KDM2A
+37892|E2F4,0.1752843694997233,Mus musculus,E2F4,tf,,Dendritic Cell,Bone Marrow,1,E2F4
+50212|GTF2B,0.17799899553185788,Mus musculus,GTF2B,tf,,,Heart,0,GTF2B
+38476|RYBP,0.17951851349411785,Mus musculus,RYBP,tf,E14,Embryonic Stem Cell,Embryo,0,RYBP
+2759|STAT4,0.18474561689893104,Mus musculus,STAT4,tf,,T Lymphocyte,Lymph Node,0,STAT4
+58298|RFX2,0.18661284234519715,Mus musculus,RFX2,tf,,,Testis,1,RFX2
+50683|RFX6,0.1884917081893233,Mus musculus,RFX6,tf,MIN6B1,Beta cell,Pancreas,1,RFX6
+37404|THRB,0.1891205802209529,Mus musculus,THRB,tf,C17.2,Neural Progenitor Cell,,1,THRB
+5919|TBX20,0.19038219490854885,Mus musculus,TBX20,tf,,Cardiomyocyte,Heart,1,TBX20
+51914|IRF1,0.19069840439511646,Mus musculus,IRF1,tf,,Macrophage,Bone Marrow,1,IRF1
+41323|CTR9,0.1916489652203094,Mus musculus,CTR9,both predicted transcription factor and chromatin regulator,,Embryonic Stem Cell,Embryo,1,CTR9
+51364|ZIC2,0.19644515782437635,Mus musculus,ZIC2,tf,,Embryonic Stem Cell,,1,ZIC2
+56606|SATB2,0.1980599160118942,Mus musculus,SATB2,tf,,Cortex,Brain,1,SATB2
+56133|RBFOX2,0.20131338416269312,Mus musculus,RBFOX2,other,,,Heart,1,RBFOX2
+35619|GRIP1,0.20196790145307664,Mus musculus,GRIP1,not sure,,Macrophage,Bone Marrow,1,GRIP1
+41615|NFE2,0.20295206223507206,Mus musculus,NFE2,tf,,Erythroblast,Fetal Liver,1,NFE2
+37574|PHOX2A,0.20724974227429527,Mus musculus,PHOX2A,tf,Ainv15,Neural Progenitor Cell,Embryo,1,PHOX2A
+55317|TRIM63,0.20824910424909515,Mus musculus,TRIM63,predicted chromatin regulator,None,None,Small Intestine,1,TRIM63
+42958|PARP14,0.21092793085967212,Mus musculus,PARP14,not sure,,T Lymphocyte,Blood,1,PARP14
+58851|MTA2,0.2116007810085896,Mus musculus,MTA2,tf,,Thymocyte,Thymus,1,MTA2
+52891|NCOR2,0.2116007810085896,Mus musculus,NCOR2,cr,,Macrophage,Bone,0,NCOR2
+5221|LYL1,0.21227488598182886,Mus musculus,LYL1,predicted transcription factor,HPC-7,Haematopoietic Progenitor Cell,Bone Marrow,1,LYL1
+44155|MKL2,0.21464411599806346,Mus musculus,MKL2,tf,NIH-3T3,Fibroblast,Embryo,1,MKL2
+56523|PRDM9,0.21737053543157686,Mus musculus,PRDM9,predicted transcription factor,,Spermatocyte,,1,PRDM9
+2891|SMAD2/3,0.21839807554872287,Mus musculus,SMAD2/3,tf,V6.5,Embryonic Stem Cell,Embryo,1,SMAD2/3
+48619|NFYB,0.2187412096407323,Mus musculus,NFYB,tf,E14,Embryonic Stem Cell,Embryo,1,NFYB
+55098|HRAS,0.22149742865864475,Mus musculus,HRAS,other,,Embryonic Fibroblast,,1,HRAS
+38633|RBBP5,0.22218957268206874,Mus musculus,RBBP5,cr,CMTi-1,Embryonic Stem Cell,Embryo,1,RBBP5
+56517|CBX2,0.22323009942038508,Mus musculus,CBX2,cr,E14Tg2A,Embryonic Stem Cell,,1,CBX2
+47569|PPARGC1A,0.22392532209426932,Mus musculus,PPARGC1A,tf,C2C12,Myoblast,Muscle,0,PPARGC1A
+3244|ERCC3,0.2246217734626494,Mus musculus,ERCC3,predicted chromatin regulator,,T Lymphocyte,Blood,1,ERCC3
+37717|PRDM4,0.2284741463880361,Mus musculus,PRDM4,tf,CCE,Embryonic Stem Cell,Embryo,1,PRDM4
+50031|NFATC1,0.23485736748683225,Mus musculus,NFATC1,tf,,,Pancreas,1,NFATC1
+54372|KLF15,0.2427911529559264,Mus musculus,KLF15,tf,,Embryonic Fibroblast,,1,KLF15
+52986|KDM3A,0.2457117255899509,Mus musculus,KDM3A,cr,,Adipocyte,,1,KDM3A
+44628|TEAD2,0.2538396199019395,Mus musculus,TEAD2,tf,Py2T,Epithelium,Mammary Gland,1,TEAD2
+3292|GTF2A1,0.2549588028633082,Mus musculus,GTF2A1,tf,,T Lymphocyte,Blood,1,GTF2A1
+4397|MAFA,0.2621064720994341,Mus musculus,MAFA,tf,,Epithelium,Pancreatic Islet,0,MAFA
+36912|NFIB,0.26590923099201924,Mus musculus,NFIB,predicted transcription factor,,Hair Follicle Stem Cell,Mouse Back Skin,1,NFIB
+39702|IRF3,0.2678210391984757,Mus musculus,IRF3,tf,,Macrophage,Bone Marrow,1,IRF3
+50217|FOXK1,0.2724374536728079,Mus musculus,FOXK1,tf,C2C12,Myoblast,Muscle,1,FOXK1
+46424|MAFK,0.2735977015367665,Mus musculus,MAFK,tf,,Embryonic Stem Cell,Embryo,1,MAFK
+52238|RUVBL1,0.27787274890327673,Mus musculus,RUVBL1,cr,,Embryonic Stem Cell,,0,RUVBL1
+55367|PAX6,0.2802182573682725,Mus musculus,PAX6,tf,,,Forebrain,1,PAX6
+48620|NFYC,0.2845431044570568,Mus musculus,NFYC,tf,E14,Embryonic Stem Cell,Embryo,1,NFYC
+8744|NR1D2,0.2853328520222975,Mus musculus,NR1D2,tf,,Epithelium,Liver,0,NR1D2
+3040|CRX,0.2853328520222975,Mus musculus,CRX,other,,,Retina,1,CRX
+50391|NFIL3,0.2857281169503059,Mus musculus,NFIL3,tf,,,Liver,1,NFIL3
+9184|PAX3,0.28691547195470024,Mus musculus,PAX3,tf,,Myoblast,Skeletal Muscle,1,PAX3
+4513|RFX1,0.2881051596130263,Mus musculus,RFX1,tf,,Neural Progenitor Cell,Embryo,0,RFX1
+4511|RAP1A,0.2885022388186419,Mus musculus,RAP1A,not sure,,Fibroblast,Embryo,1,RAP1A
+43043|THAP11,0.2896950212170356,Mus musculus,THAP11,tf,V6.5,Embryonic Stem Cell,Embryo,1,THAP11
+33444|LDB1,0.2920875039763531,Mus musculus,LDB1,not sure,,,Bone Marrow,1,LDB1
+48135|VDR,0.2940882373868883,Mus musculus,VDR,tf,IDG-SW3,Osteocytic Cell,Bone,1,VDR
+404|DPY30,0.30418559461111283,Mus musculus,DPY30,cr,E14,Embryonic Stem Cell,Embryo,1,DPY30
+2630|CHD7,0.3045926839207444,Mus musculus,CHD7,cr,R1,Embryonic Stem Cell,Embryo,1,CHD7
+52721|TCF12,0.3082673358638472,Mus musculus,TCF12,tf,,Thymocyte,,0,TCF12
+38059|KDM5C,0.3123729225598755,Mus musculus,KDM5C,cr,,Embryonic Stem Cell,Embryo,1,KDM5C
+39349|MTOR,0.3140217403079081,Mus musculus,MTOR,other,,Epithelium,Liver,1,MTOR
+49690|DMRTB1,0.3231560098205711,Mus musculus,DMRTB1,tf,,,Testis,1,DMRTB1
+56095|TGIF1,0.3311317005769208,Mus musculus,TGIF1,tf,,Embryonic Stem Cell,Embryo,1,TGIF1
+3295|GTF2F1,0.3319758023735043,Mus musculus,GTF2F1,tf,,T Lymphocyte,Blood,1,GTF2F1
+47457|SOX4,0.3370582085593572,Mus musculus,SOX4,tf,,Progenitor B cell,Fetal Liver,1,SOX4
+52828|GRHL2,0.3481716263719282,Mus musculus,GRHL2,tf,,,Placenta,1,GRHL2
+33751|NKX2-1,0.3699067808568478,Mus musculus,NKX2-1,tf,,,Lung,1,NKX2-1
+8567|HOXB4,0.3721046959448595,Mus musculus,HOXB4,tf,,Embryonic Stem Cell,Embryo,1,HOXB4
+3294|GTF2E2,0.3782808557404904,Mus musculus,GTF2E2,tf,,T Lymphocyte,Blood,1,GTF2E2
+2816|ATF7IP,0.3822678437116773,Mus musculus,ATF7IP,cr,V6.5,Embryonic Stem Cell,Embryo,1,ATF7IP
+9260|HDAC2,0.3947500776072739,Mus musculus,HDAC2,cr,,Myoblast,Skeletal Muscle,1,HDAC2
+44216|NCOA2,0.4001336948158065,Mus musculus,NCOA2,cr,,Epithelium,Hindbrain,1,NCOA2
+38478|GFI1,0.4005832028616294,Mus musculus,GFI1,predicted transcription factor,,Mast Cell,,0,GFI1
+46468|USF2,0.4023825463403734,Mus musculus,USF2,tf,MEL,Erythroid Progenitor Cell,Blood,1,USF2
+35550|SP1,0.4064385841439974,Mus musculus,SP1,predicted chromatin regulator,TSC,Trophoblast Stem Cell,Embryo,1,SP1
+34005|LHX3,0.4068898839300508,Mus musculus,LHX3,tf,Ainv15,Neural Progenitor Cell,Embryo,1,LHX3
+52659|PKNOX1,0.4073413073893572,Mus musculus,PKNOX1,tf,,Embryonic Stem Cell,,1,PKNOX1
+8305|RCOR1,0.4123149624803594,Mus musculus,RCOR1,both predicted transcription factor and chromatin regulator,V6.5,Embryonic Stem Cell,Embryo,1,RCOR1
+8837|STAG2,0.4232145271871719,Mus musculus,STAG2,not sure,,Fibroblast,Embryo,1,STAG2
+41588|TFAP2A,0.4328003990273777,Mus musculus,TFAP2A,predicted transcription factor,,Epithelium,Prostate,1,TFAP2A
+58101|SUMO2,0.4332579037464634,Mus musculus,SUMO2,other,,Dendritic Cell,Bone Marrow,1,SUMO2
+35242|PBX1,0.4360047896592632,Mus musculus,PBX1,tf,,,Embryo Trunk,1,PBX1
+44788|ATF7,0.4424259823883728,Mus musculus,ATF7,tf,3T3-L1,Preadipocyte,Adipose,1,ATF7
+1594|LMO2,0.4451826608051688,Mus musculus,LMO2,not sure,HPC-7,Haematopoietic Progenitor Cell,Bone Marrow,1,LMO2
+433|TFCP2,0.4461021497465228,Mus musculus,TFCP2,tf,E14,Embryonic Stem Cell,Embryo,0,TFCP2
+39355|ESRRA,0.4484021298601046,Mus musculus,ESRRA,tf,,Epithelium,Liver,1,ESRRA
+48099|TNFSF11,0.4534680876595874,Mus musculus,TNFSF11,other,RAW264.7,Macrophage,,1,TNFSF11
+46495|MAZ,0.4543900096378207,Mus musculus,MAZ,tf,MEL,Erythroid Progenitor Cell,Blood,1,MAZ
+34641|MYBL1,0.4673204772850405,Mus musculus,MYBL1,tf,,,Testis,0,MYBL1
+58293|NRF1,0.4765784938371255,Mus musculus,NRF1,tf,,Embryonic Stem Cell,Embryo,1,NRF1
+"35263|PKNOX1, PKNOX2",0.4904876929929864,Mus musculus,"PKNOX1, PKNOX2",tf,,,Embryo Trunk,1,"PKNOX1, PKNOX2"
+46492|ZKSCAN1,0.4941994674889694,Mus musculus,ZKSCAN1,tf,MEL,Erythroid Progenitor Cell,Blood,1,ZKSCAN1
+5978|OLIG2,0.4965196020076672,Mus musculus,OLIG2,tf,Ainv15,Neural Progenitor Cell,Embryo,1,OLIG2
+50095|NR0B1,0.5016242018459597,Mus musculus,NR0B1,tf,J1,Embryonic Stem Cell,Embryo,1,NR0B1
+34412|FOSL2,0.5030163544498422,Mus musculus,FOSL2,tf,C2C12,Myoblast,Muscle,1,FOSL2
+34590|THRA,0.5058005325110306,Mus musculus,THRA,tf,C17.2,Neural Progenitor Cell,,1,THRA
+50238|SPIB,0.5081204708293802,Mus musculus,SPIB,tf,,Lymphocyte,,1,SPIB
+37400|PR,0.5118317682353553,Mus musculus,PR,predicted transcription factor,,,Uterus,1,PR
+48959|NUCKS1,0.5127594450838394,Mus musculus,NUCKS1,predicted transcription factor,,Hepatocyte,,1,NUCKS1
+9267|ZFPM1,0.5173966935197163,Mus musculus,ZFPM1,tf,G1ME,Megakaryocyte,Bone Marrow,1,ZFPM1
+2865|NIPBL,0.5252742821627878,Mus musculus,NIPBL,not sure,V6.5,Embryonic Stem Cell,Embryo,1,NIPBL
+39098|MZF1,0.5506773878312099,Mus musculus,MZF1,tf,,B Lymphocyte,,1,MZF1
+54552|ONECUT1,0.5694857616209803,Mus musculus,ONECUT1,tf,,,Liver,1,ONECUT1
+33909|GLI1,0.571313018599612,Mus musculus,GLI1,tf,,,Embryo,1,GLI1
+58557|PDX1,0.5822431526265475,Mus musculus,PDX1,tf,BetaTC6,,,1,PDX1
+56036|RFX3,0.5854195700880735,Mus musculus,RFX3,predicted transcription factor,MIN6,Beta cell,,1,RFX3
+53170|DPPA2,0.6083811808856452,Mus musculus,DPPA2,predicted chromatin regulator,CGR8,Embryonic Stem Cell,Embryo,1,DPPA2
+49710|FOXL2,0.6150671830992733,Mus musculus,FOXL2,tf,,Follicular  cell,Ovary,1,FOXL2
+47427|INO80,0.6234870157408654,Mus musculus,INO80,predicted chromatin regulator,J1,Embryonic Stem Cell,Embryo,1,INO80
+4606|TAF3,0.6305322953262917,Mus musculus,TAF3,cr,,Embryonic Stem Cell,Embryo,1,TAF3
+47616|MSL1,0.6349136104543793,Mus musculus,MSL1,cr,WT26,Embryonic Stem Cell,Embryo,1,MSL1
+8910|NKX2-5,0.6548337866280063,Mus musculus,NKX2-5,tf,,Myocyte,Heart,1,NKX2-5
+53676|DMRT1,0.6616664830073756,Mus musculus,DMRT1,tf,,,Testis,1,DMRT1
+40294|NKX6-1,0.6743338998900568,Mus musculus,NKX6-1,tf,,,Pancreatic Islet,1,NKX6-1
+47292|FEZF2,0.6929597091360591,Mus musculus,FEZF2,tf,,Neurosphere,,1,FEZF2
+56408|TGIF2,0.6978462053277898,Mus musculus,TGIF2,tf,J1,Embryonic Stem Cell,Embryo,1,TGIF2
+33052|HEXIM1,0.702697482613653,Mus musculus,HEXIM1,other,,Embryonic Fibroblast,Embryo,0,HEXIM1
+41868|TLE,0.7055108570948329,Mus musculus,TLE,not sure,,Hair Follicle Stem Cell,Mouse Back Skin,1,TLE
+46414|ZC3H11A,0.7122916615119097,Mus musculus,ZC3H11A,other,CH12,Lymphoblastoid,Blood,1,ZC3H11A
+38310|SIX2,0.7138763578420404,Mus musculus,SIX2,tf,,Neural Progenitor Cell,Kidney,0,SIX2
+59179|NR0B2,0.7138763578420404,Mus musculus,NR0B2,tf,,,Liver,1,NR0B2
+36769|ZNF143,0.7193898940452876,Mus musculus,ZNF143,predicted transcription factor,J1,Embryonic Stem Cell,Embryo,1,ZNF143
+44342|KLF5,0.7271760686903272,Mus musculus,KLF5,tf,CGR8,Embryonic Stem Cell,Embryo,1,KLF5
+41315|KDM4B,0.7283346849895174,Mus musculus,KDM4B,cr,,Embryonic Stem Cell,Embryo,1,KDM4B
+48081|CBX8,0.7287203453546706,Mus musculus,CBX8,cr,E14,Embryonic Stem Cell,Embryo,1,CBX8
+48954|REPIN1,0.7405387772674334,Mus musculus,REPIN1,predicted transcription factor,,T Lymphocyte,,1,REPIN1
+40163|CDK8,0.7439194375727397,Mus musculus,CDK8,tf,,Embryonic Stem Cell,Embryo,1,CDK8
+9241|MYF5,0.7446675631896622,Mus musculus,MYF5,tf,,Myoblast,Skeletal Muscle,1,MYF5
+39301|CAPG,0.7469050668307625,Mus musculus,CAPG,predicted chromatin regulator,V6.5,Embryonic Stem Cell,Embryo,1,CAPG
+44411|POLR2B,0.7850161724247822,Mus musculus,POLR2B,tf,,Epithelium,Liver,1,POLR2B
+43701|RUNX2,0.7904139997848141,Mus musculus,RUNX2,tf,MC3T3,Osteoblast,,1,RUNX2
+36803|PITX1,0.7993398599613066,Mus musculus,PITX1,tf,,Epithelium,Embryonic Hindlimb Bud,1,PITX1
+40095|JMJD6,0.8111940171504334,Mus musculus,JMJD6,cr,,Th17,,1,JMJD6
+44266|MITF,0.815254383101069,Mus musculus,MITF,tf,,Mast Cell,Bone Marrow,0,MITF
+43659|UTF1,0.8158742016341196,Mus musculus,UTF1,tf,KH2,Embryonic Stem Cell,Embryo,1,UTF1
+35806|NR6A1,0.8180333558969072,Mus musculus,NR6A1,not sure,,Mesenchymal Stem Cell,,1,NR6A1
+51036|TDG,0.8192600198782263,Mus musculus,TDG,other,E14,Embryonic Stem Cell,Embryo,1,TDG
+3000|ASH2L,0.8213941731110601,Mus musculus,ASH2L,cr,,B Lymphocyte,Spleen,1,ASH2L
+47617|MSL2,0.8250156266956086,Mus musculus,MSL2,cr,WT26,Embryonic Stem Cell,Embryo,1,MSL2
+50392|RORA,0.8282940594095933,Mus musculus,RORA,tf,,,Liver,1,RORA
+34360|ETV6,0.8309470326817261,Mus musculus,ETV6,tf,,Neural Progenitor-like Cell,,1,ETV6
+47835|SRC,0.8358859615939602,Mus musculus,SRC,not sure,,Epithelium,Liver,1,SRC
+54346|KCR,0.8367477229417497,Mus musculus,KCR,other,,Germline stem cell,,1,KCR
+38461|ELF1,0.8457565218267457,Mus musculus,ELF1,tf,,T Lymphocyte,Blood,1,ELF1
+5471|IKZF3,0.8498640159317518,Mus musculus,IKZF3,tf,,Thymocyte,Thymus,1,IKZF3
+58496|KAT5,0.8544302439129654,Mus musculus,KAT5,cr,E14,Embryonic Stem Cell,Embryo,1,KAT5
+51967|TBX19,0.8736944242352263,Mus musculus,TBX19,tf,AtT-20,,,1,TBX19
+46476|CHD2,0.8775125435069309,Mus musculus,CHD2,cr,MEL,Erythroid Progenitor Cell,Blood,1,CHD2
+9183|PAX7,0.8833149168918936,Mus musculus,PAX7,tf,,Myoblast,Skeletal Muscle,1,PAX7
+39128|KAT8,0.8855804152820193,Mus musculus,KAT8,cr,,Embryonic Stem Cell,Embryo,1,KAT8
+39772|HCFC1,0.8900170802262783,Mus musculus,HCFC1,tf,,Macrophage,Bone Marrow,1,HCFC1
+44787|ATF2,0.8902356272063567,Mus musculus,ATF2,predicted transcription factor,3T3-L1,Preadipocyte,Adipose,1,ATF2
+294|MSX1,0.8941162855185558,Mus musculus,MSX1,tf,C2C12,Myoblast,Muscle,0,MSX1
+2907|NELFA,0.8949650210297603,Mus musculus,NELFA,not sure,V6.5,Embryonic Stem Cell,Embryo,1,NELFA
+46496|NFE2L2,0.8981039111705651,Mus musculus,NFE2L2,tf,MEL,Erythroid Progenitor Cell,Blood,1,NFE2L2
+46416|ZNF384,0.8997498035663053,Mus musculus,ZNF384,tf,CH12,Lymphoblastoid,Blood,1,ZNF384
+46499|BHLHE40,0.905161336659206,Mus musculus,BHLHE40,predicted transcription factor,MEL,Erythroid Progenitor Cell,Blood,1,BHLHE40
+44534|PHC1,0.9071099919667838,Mus musculus,PHC1,cr,V6.5,Embryonic Stem Cell,Embryo,1,PHC1
+48407|TAF9B,0.9146090012785708,Mus musculus,TAF9B,not sure,HBG3,Neuron,,1,TAF9B
+52074|SATB1,0.9167678034793934,Mus musculus,SATB1,tf,,Thymocyte,Thymus,1,SATB1
+55631|SOX10,0.9197555100184098,Mus musculus,SOX10,tf,Melan-a,Melanocyte,,1,SOX10
+46477|MXI1,0.9209619101118096,Mus musculus,MXI1,tf,MEL,Erythroid Progenitor Cell,Blood,1,MXI1
+56061|GABPA,0.928867203019316,Mus musculus,GABPA,tf,V6.5,Embryonic Stem Cell,Embryo,1,GABPA
+418|MYCN,0.9348311942589274,Mus musculus,MYCN,tf,E14,Embryonic Stem Cell,Embryo,1,MYCN
+50445|AUTS2,0.9360051905630016,Mus musculus,AUTS2,not sure,,,Brain,1,AUTS2
+46470|NELFE,0.936441175211744,Mus musculus,NELFE,not sure,MEL,Erythroid Progenitor Cell,Blood,1,NELFE
+41357|SUPT5H,0.9394286461546192,Mus musculus,SUPT5H,tf,,Embryonic Stem Cell,Embryo,1,SUPT5H
+34108|H1F0,0.939707339797106,Mus musculus,H1F0,predicted chromatin regulator,,Embryonic Stem Cell,Embryo,1,H1F0
+47611|MCRS1,0.9467332843739112,Mus musculus,MCRS1,cr,WT26,Embryonic Stem Cell,Embryo,1,MCRS1
+37690|ELL3,0.9472360361528448,Mus musculus,ELL3,predicted chromatin regulator,,Embryonic Stem Cell,Embryo,1,ELL3
+438|ZFX,0.9548896554551684,Mus musculus,ZFX,predicted transcription factor,E14,Embryonic Stem Cell,Embryo,1,ZFX
+43178|CXXC1,0.9580030369830049,Mus musculus,CXXC1,tf,E14,Embryonic Stem Cell,Embryo,1,CXXC1
+57122|IKZF2,0.9599468339600484,Mus musculus,IKZF2,tf,,T Lymphocyte,,1,IKZF2
+48059|NSL1,0.9642598913674968,Mus musculus,NSL1,not sure,E14,Embryonic Stem Cell,Embryo,1,NSL1
+40281|RBPJL,0.9685979371919105,Mus musculus,RBPJL,tf,,,Pancreas,1,RBPJL
+46467|MAX,0.9698110592308636,Mus musculus,MAX,tf,MEL,Erythroid Progenitor Cell,Blood,1,MAX
+37004|BACH2,0.9783050513026971,Mus musculus,BACH2,tf,,T Lymphocyte,Blood,1,BACH2
+52111|INSM1,0.9787239482930388,Mus musculus,INSM1,tf,,Beta cell,Pancreatic Islet,1,INSM1
+52224|SMAD4,0.9879669254393156,Mus musculus,SMAD4,predicted transcription factor,,,Lung,1,SMAD4
+47620|KANSL3,0.9891844636923685,Mus musculus,KANSL3,cr,WT26,Embryonic Stem Cell,Embryo,1,KANSL3
+49496|CDK7,0.9975743501905858,Mus musculus,CDK7,predicted transcription factor,V6.5,Embryonic Stem Cell,Embryo,1,CDK7
+55947|HNF1B,0.9987566788514974,Mus musculus,HNF1B,tf,IMCD3,,Kidney,1,HNF1B
+56412|POU2F1,0.998930880529763,Mus musculus,POU2F1,tf,,T Lymphocyte,Spleen,1,POU2F1
+2410|NELFB,0.9997093930792372,Mus musculus,NELFB,not sure,,Fibroblast,Embryo,1,NELFB

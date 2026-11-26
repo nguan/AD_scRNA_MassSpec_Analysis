@@ -1,0 +1,11 @@
+,coefficients,cell_line,cell_type,tissue
+45093,1.4420474267162258,,,Cerebrum
+45123,0.5774355508018495,Patski,Fibroblast,Embryonic Kidney
+45095,-0.4091999215018047,,Epithelium,Fetal Liver
+45097,-0.3730934276835819,,Epithelium,Blood
+62370,0.3139369136325124,,,Middle Frontal Gyrus
+62466,-0.21049397455706706,K562,Erythroblast,Bone Marrow
+42980,0.19050207777259237,,,Intestinal Crypt
+9020,-0.18875477608895355,,B Lymphocyte,Lymph Node
+62467,-0.09309016599989893,K562,Erythroblast,Bone Marrow
+45120,0.06995030710255315,mG/ER,,Blood
